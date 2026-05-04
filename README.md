@@ -3,6 +3,8 @@
 ## Overview
 This project is a fully responsive sale website for selling pet food, developed using the MERN Stack (MongoDB, Express.js, React.js, Node.js). 
 
+## Live Demo
+Frontend: [https://pet-frontend-phi.vercel.app](https://pet-frontend-phi.vercel.app/)
 ## Tech Stack
 
 ### Frontend
