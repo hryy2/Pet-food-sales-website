@@ -46,8 +46,8 @@ export const getCart = () => async (dispatch) => {
       }, 1000)
     }
   } catch (err) {
-    dispatch(getCartFailure(err.response.data))
-    return err.response.data
+    dispatch(getCartFailure((err.response?.data || { message: 'Network error, please try again' })))
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }
 
@@ -62,8 +62,9 @@ export const addToCartProduct = (data) => async (dispatch) => {
       }, 1000)
     }
   } catch (err) {
-    dispatch(addToCartFailure(err.response.data))
-    return err.response.data
+    const error = err.response?.data || { message: 'Network error, please try again' }
+    dispatch(addToCartFailure(error))
+    return error
   }
 }
 export const deleteProductFromCart = (id) => async (dispatch) => {
@@ -77,7 +78,7 @@ export const deleteProductFromCart = (id) => async (dispatch) => {
       }, 1000)
     }
   } catch (err) {
-    dispatch(deleteProductCartFailure(err.response.data))
-    return err.response.data
+    dispatch(deleteProductCartFailure((err.response?.data || { message: 'Network error, please try again' })))
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }

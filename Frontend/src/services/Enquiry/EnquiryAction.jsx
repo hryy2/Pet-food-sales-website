@@ -28,7 +28,7 @@ export const postEnq = (enquiry) => async (dispatch) => {
     }
   } catch (err) {
    
-    dispatch(postEnqFailure(err.response.data))
-    return err.response.data
+    dispatch(postEnqFailure((err.response?.data || { message: 'Network error, please try again' })))
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }
