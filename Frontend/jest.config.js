@@ -1,7 +1,7 @@
 module.exports = {
   testEnvironment: 'jsdom',
   transform: {
-    '^.+\\.[jt]sx?$': 'babel-jest',
+    '^.+\\.m?[jt]sx?$': 'babel-jest',
   },
   moduleNameMapper: {
     // 样式类文件 mock 掉
@@ -13,6 +13,7 @@ module.exports = {
     '^swiper/css$': 'identity-obj-proxy',
     '^swiper/css/navigation$': 'identity-obj-proxy',
     '^swiper/modules$': 'identity-obj-proxy',
+    '^swiper/css/(.*)$': 'identity-obj-proxy',
   },
   transformIgnorePatterns: [
     'node_modules/(?!(swiper|axios|ssr-window|dom7)/)', // 确保swiper、axios等包被转译
