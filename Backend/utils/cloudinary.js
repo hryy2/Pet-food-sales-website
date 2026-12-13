@@ -1,11 +1,9 @@
 const cloudinary = require("cloudinary").v2;
-const dotenv = require("dotenv").config({ path: "./.env" });
 
 cloudinary.config({
-  cloud_name: process.env.CLOUD_NAME,
-  api_key: process.env.API_KEY,
-  api_secret: process.env.SECRET,
-  API_ENVIRONMENT_VAR: process.env.API_ENVIRONMENT_VAR,
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME || process.env.CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY || process.env.API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET || process.env.SECRET,
 });
 
 const cloudinaryUploadImg = async (fileToUploads) => {
@@ -41,8 +39,8 @@ const cloudinaryDeleteImg = async (fileToDelete) => {
 
     return response;
   } catch (error) {
-    console.error("Error uploading image:", error);
-    throw error; // Re-throw the error to propagate it further
+    console.error("Error deleting image:", error);
+    throw error;
   }
 };
 
