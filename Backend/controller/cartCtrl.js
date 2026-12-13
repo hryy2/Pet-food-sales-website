@@ -1,103 +1,87 @@
 const asyncHandler = require("express-async-handler");
 const Cart = require("../models/cartModel");
+const Product = require("../models/productModel");
 const validateMongoDbId = require("../utils/validateMongoDbId");
+const httpError = require("../utils/httpError");
+const { roundMoney, discountedUnitPrice } = require("../utils/pricing");
 
+// Adds `quantity` (may be negative to decrease) of a product variant to the cart.
+// Prices are never accepted from the client; they are read from the product.
 const addToCart = asyncHandler(async (req, res) => {
-  const { productId, color, size, quantity, price } = req.body;
-  const userId = req.user._id;
-  try {
-    let cart = await Cart.findOne({ userId }).populate('products.productId').exec();
-    if (!cart) {
-      cart = await Cart.create({ userId, products: [] });
-    }
-
-    const existingProductIndex = cart.products.findIndex(product =>
-      product.productId._id.equals(productId) && product.color === color && product.size === size
-    );
-
-    if (existingProductIndex !== -1) {
-      cart.products[existingProductIndex].quantity += quantity;
-      cart.products[existingProductIndex].price = price; // Update price if necessary
-    } else {
-      cart.products.unshift({ productId, color, size, quantity, price });
-    }
-    await cart.save();
-    res.json(cart);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+  const { productId, color, size } = req.body || {};
+  const quantity = Number(req.body?.quantity);
+  validateMongoDbId(productId);
+  if (!Number.isInteger(quantity) || quantity === 0) {
+    throw httpError(400, "quantity must be a non-zero integer");
   }
+  if (typeof size !== "string" || size.trim() === "") {
+    throw httpError(400, "size is required");
+  }
+  if (color !== undefined && typeof color !== "string") {
+    throw httpError(400, "color must be a string");
+  }
+
+  const product = await Product.findById(productId);
+  if (!product) {
+    throw httpError(404, "Product not found");
+  }
+
+  const userId = req.user._id;
+  let cart = await Cart.findOne({ userId });
+  if (!cart) {
+    cart = new Cart({ userId, products: [] });
+  }
+
+  const line = cart.products.find(
+    (item) => item.productId?.toString() === productId && item.color === color && item.size === size
+  );
+  const newQuantity = (line ? line.quantity : 0) + quantity;
+  if (newQuantity < 1) {
+    throw httpError(400, "Quantity must be at least 1; remove the item instead");
+  }
+  if (newQuantity > product.quantity) {
+    throw httpError(400, "Not enough stock for this product");
+  }
+
+  if (line) {
+    line.quantity = newQuantity;
+  } else {
+    cart.products.unshift({ productId, color, size, quantity: newQuantity });
+  }
+  await cart.save();
+  res.json(cart);
 });
 
 const getUserCart = asyncHandler(async (req, res) => {
-  const { _id } = req.user;  // 获取请求中的用户ID
-  validateMongoDbId(_id);  // 验证ID的有效性
-
-  try {
-    // 输出用户ID，确保它是正确的
-    console.log("User ID for cart lookup:", _id);
-
-    // 查找与用户ID匹配的购物车
-    const cart = await Cart.findOne({ userId: _id })
-      .populate("products.productId") // 填充产品信息
-      .populate("products.color"); // 填充颜色信息
-
-    // 输出找到的购物车数据，确保它包含产品
-    console.log("Cart found:", cart);
-
-    // 如果没有找到购物车
-    if (!cart) {
-      return res.status(404).json({ message: "Cart not found" });
-    }
-
-    // 如果购物车中没有产品
-    if (!cart.products || cart.products.length === 0) {
-      return res.status(404).json({ message: "Cart is empty" });
-    }
-
-    // 计算购物车总价格
-    let totalPrice = 0;
-    cart.products.forEach(product => {
-      let discountedPrice = product.productId.price * (1 - product.productId.discount / 100);
-      totalPrice += discountedPrice * product.quantity;
-    });
-
-    // 按日期排序产品
-    cart.products.sort((a, b) => new Date(a.date) - new Date(b.date));
-
-    // 计算总价格并返回
-    const cartWithTotalPrice = {
-      ...cart.toObject(),
-      totalPrice: Math.floor(totalPrice),
-    };
-
-    res.json(cartWithTotalPrice);
-  } catch (err) {
-    console.error("Error fetching user cart:", err); // 记录错误
-    throw new Error(err);
+  const userId = req.user._id;
+  const cart = await Cart.findOne({ userId }).populate("products.productId");
+  if (!cart) {
+    return res.json({ userId, products: [], totalPrice: 0 });
   }
+
+  // Lines whose product has since been deleted are dropped from the response.
+  const products = cart.toObject().products.filter((item) => item.productId);
+  const totalPrice = roundMoney(
+    products.reduce((sum, item) => sum + discountedUnitPrice(item.productId) * item.quantity, 0)
+  );
+
+  res.json({ ...cart.toObject(), products, totalPrice });
 });
 
+// :id is the cart line _id (what the Cart page sends).
 const removeFromCart = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const userId = req.user._id;
-  try {
-    let cart = await Cart.findOne({ userId });
-    if (!cart) {
-      return res.status(404).json({ error: 'Cart not found' });
-    }
-    const index = cart.products.findIndex(product =>
-      product.equals(id)
-    );
-
-    if (index === -1) {
-      return res.status(404).json({ error: 'Product not found in cart' });
-    }
-    cart.products.splice(index, 1);
-    await cart.save();
-    res.json(cart);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+  const cart = await Cart.findOne({ userId: req.user._id });
+  if (!cart) {
+    return res.status(404).json({ error: "Cart not found" });
   }
+  const index = cart.products.findIndex((item) => item._id.toString() === id);
+  if (index === -1) {
+    return res.status(404).json({ error: "Product not found in cart" });
+  }
+  cart.products.splice(index, 1);
+  await cart.save();
+  res.json(cart);
 });
 
 module.exports = { addToCart, getUserCart, removeFromCart };
