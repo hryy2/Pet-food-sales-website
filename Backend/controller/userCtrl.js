@@ -1,157 +1,136 @@
 const asyncHandler = require("express-async-handler");
 const mongoose = require("mongoose");
 const User = require("../models/userModel");
+const Cart = require("../models/cartModel");
 const validateMongoDbId = require("../utils/validateMongoDbId");
+const pick = require("../utils/pick");
+const httpError = require("../utils/httpError");
 
-//get all user
+// Fields a user may change on their own profile. role, isBlocked, password,
+// cart, wishlist, address and reset-token fields are deliberately excluded.
+const PROFILE_FIELDS = ["firstName", "lastName", "email", "mobile", "dateOfBirth", "gender"];
+const ADDRESS_FIELDS = [
+  "name",
+  "mobile",
+  "alternateMobile",
+  "pincode",
+  "locality",
+  "address",
+  "city",
+  "state",
+  "landmark",
+];
+
+const isSelfOrAdmin = (req, id) => req.user.role === "admin" || req.user._id.toString() === String(id);
+
+// Admin only.
 const getallUser = asyncHandler(async (req, res) => {
-  try {
-    const getUsers = await User.find();
-    res.json(getUsers);
-  } catch (err) {
-    throw new Error(err);
-  }
+  const users = await User.find();
+  res.json(users);
 });
+
 const getaUserDetail = asyncHandler(async (req, res) => {
-  const { _id } = req.user;
-  validateMongoDbId(_id);
-  try {
-    const userDetail = await User.findById(_id);
-    res.json(userDetail);
-  } catch (err) {
-    throw new Error(err);
-  }
+  const userDetail = await User.findById(req.user._id);
+  res.json(userDetail);
 });
+
+// The user themself or an admin.
 const getaUser = asyncHandler(async (req, res) => {
   const { id } = req.params;
   validateMongoDbId(id);
-  try {
-    const getUser = await User.findById(id);
-    res.json(getUser);
-  } catch (err) {
-    throw new Error(err);
+  if (!isSelfOrAdmin(req, id)) {
+    throw httpError(403, "You can only view your own account");
   }
+  const user = await User.findById(id);
+  if (!user) {
+    throw httpError(404, "User not found");
+  }
+  res.json(user);
 });
 
+// Admin only.
 const deleteaUser = asyncHandler(async (req, res) => {
   const { id } = req.params;
   validateMongoDbId(id);
-  try {
-    const deleteUser = await User.findByIdAndDelete(id);
-    res.json({ deleteUser });
-  } catch (err) {
-    throw new Error(err);
+  const deleteUser = await User.findByIdAndDelete(id);
+  if (!deleteUser) {
+    throw httpError(404, "User not found");
   }
+  await Cart.deleteMany({ userId: deleteUser._id });
+  res.json({ deleteUser });
 });
 
 const updateaUser = asyncHandler(async (req, res) => {
-  const { _id } = req.user;
-  validateMongoDbId(_id);
-  try {
-    const updateUser = await User.findByIdAndUpdate(_id, req.body, {
-      new: true,
-    });
-    res.json(updateUser);
-  } catch (err) {
-    throw new Error(err);
+  const update = pick(req.body, PROFILE_FIELDS);
+  for (const field of ["firstName", "lastName", "email", "mobile"]) {
+    if (field in update && (typeof update[field] !== "string" || update[field].trim() === "")) {
+      throw httpError(400, `${field} cannot be empty`);
+    }
   }
+  const updateUser = await User.findByIdAndUpdate(req.user._id, update, {
+    new: true,
+    runValidators: true,
+  });
+  res.json(updateUser);
 });
 
-const blockUser = asyncHandler(async (req, res) => {
-  const { id } = req.params;
-  validateMongoDbId(id);
-  try {
-    const block = User.findByIdAndUpdate(
-      id,
-      {
-        isBlocked: true,
-      },
-      {
-        new: true,
-      }
-    );
-    res.json({
-      message: "User Blocked",
-    });
-  } catch (err) {
-    throw new err();
-  }
-});
-const unblockUser = asyncHandler(async (req, res) => {
-  const { id } = req.params;
-  validateMongoDbId(id);
-  try {
-    const unBlock = User.findByIdAndUpdate(
-      id,
-      {
-        isBlocked: false,
-      },
-      {
-        new: false,
-      }
-    );
-    res.json({
-      message: "User Unblocked",
-    });
-  } catch (err) {
-    throw new err();
-  }
-});
+const setBlocked = (isBlocked) =>
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    validateMongoDbId(id);
+    const user = await User.findByIdAndUpdate(id, { isBlocked }, { new: true });
+    if (!user) {
+      throw httpError(404, "User not found");
+    }
+    res.json({ message: isBlocked ? "User Blocked" : "User Unblocked" });
+  });
+
+// Admin only.
+const blockUser = setBlocked(true);
+const unblockUser = setBlocked(false);
 
 const getWishlist = asyncHandler(async (req, res) => {
-  const { _id } = req.user;
-  try {
-    const findUser = await User.findById(_id).populate("wishlist");
-    res.json(findUser);
-  } catch (err) {
-    throw new Error(err);
-  }
+  const findUser = await User.findById(req.user._id).populate("wishlist");
+  res.json(findUser);
 });
 
-//save user address
 const saveAddress = asyncHandler(async (req, res) => {
-  const { _id } = req.user;
-  const address = req.body
-  validateMongoDbId(_id);
-  const newAddress = {
-    _id: new mongoose.Types.ObjectId(),
-    ...address
-  };
-  try {
-    const updateUser = await User.findByIdAndUpdate(
-      _id,
-      { $push: { address: { $each: [newAddress], $position: 0 } } },
-      { new: true }
-    );
-    res.json(updateUser);
-  } catch (err) {
-    throw new Error(err);
+  const address = pick(req.body, ADDRESS_FIELDS);
+  if (Object.keys(address).length === 0) {
+    throw httpError(400, "Address is required");
   }
+  const newAddress = { _id: new mongoose.Types.ObjectId(), ...address };
+  const updateUser = await User.findByIdAndUpdate(
+    req.user._id,
+    { $push: { address: { $each: [newAddress], $position: 0 } } },
+    { new: true }
+  );
+  res.json(updateUser);
 });
-
 
 const deleteAddress = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  const { _id } = req.user;
-  validateMongoDbId(_id);
-  try {
-    const user = await User.findById(_id);
-    let addressIndex = -1;
-    user.address.forEach((address, index) => {
-      if (address._id.toString() === id) {
-        addressIndex = index;
-      }
-    });
-    if (addressIndex === -1) {
-      return res.status(404).json({ message: "Address not found" });
-    }
-    user.address.splice(addressIndex, 1);
-    await user.save();
-    res.json({ message: "Address deleted successfully" });
-  } catch (err) {
-    console.error("Error deleting address:", err);
-    res.status(500).json({ message: "Internal server error" });
+  const user = await User.findById(req.user._id);
+  const addressIndex = user.address.findIndex((address) => address?._id?.toString() === id);
+  if (addressIndex === -1) {
+    return res.status(404).json({ message: "Address not found" });
   }
+  user.address.splice(addressIndex, 1);
+  user.markModified("address");
+  await user.save();
+  res.json({ message: "Address deleted successfully" });
 });
 
-module.exports = { getallUser, getaUserDetail, getaUser, deleteaUser, updateaUser, blockUser, unblockUser, getWishlist, saveAddress, deleteAddress };
+module.exports = {
+  getallUser,
+  getaUserDetail,
+  getaUser,
+  deleteaUser,
+  updateaUser,
+  blockUser,
+  unblockUser,
+  getWishlist,
+  saveAddress,
+  deleteAddress,
+  isSelfOrAdmin,
+};
