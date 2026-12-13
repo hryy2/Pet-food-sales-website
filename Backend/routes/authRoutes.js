@@ -1,5 +1,8 @@
 const express = require("express");
-const { createUser, loginUserCtrl, getallUser, getaUser, deleteaUser, updateaUser, blockUser, unblockUser, handleRefreshToken, logout, updatePassword, forgotPasswordToken, resetPassword, loginAdminCtrl, getWishlist, saveAddress, getUserCart, applyCoupan, createOrder, getOrder, updateOrderStatus, getAllOrder, getOrderByUserId, getaUserDetail, addToCart, removeFromCart, deleteAddress, getOrderByOrderId, verifyOTP, verifyAccount } = require("../controller/userCtrl");
+const { createUser, loginUserCtrl, updatePassword, forgotPasswordToken, resetPassword } = require("../controller/authCtrl");
+const { getallUser, getaUserDetail, getaUser, deleteaUser, updateaUser, blockUser, unblockUser, getWishlist, saveAddress, deleteAddress } = require("../controller/userCtrl");
+const { addToCart, getUserCart, removeFromCart } = require("../controller/cartCtrl");
+const { createOrder, getOrder, updateOrderStatus, getAllOrder, getOrderByUserId, getOrderByOrderId } = require("../controller/orderCtrl");
 const { authMiddleware} = require("../middlewares/authMiddleware");
 const router = express.Router();
 router.post('/register', createUser);
