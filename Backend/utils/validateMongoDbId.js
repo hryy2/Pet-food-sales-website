@@ -1,8 +1,12 @@
 const mongoose = require("mongoose");
-const validateMongoDbId=(id)=>{
-    const isValid=mongoose.Types.ObjectId.isValid(id);
-    if(!isValid){
-        throw new Error("This id us not valid or not found")
-    }
-}
-module.exports=validateMongoDbId
+
+// Throws a 400 error when id is not a valid ObjectId.
+const validateMongoDbId = (id) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    const error = new Error("This id is not valid or not found");
+    error.status = 400;
+    throw error;
+  }
+};
+
+module.exports = validateMongoDbId;
