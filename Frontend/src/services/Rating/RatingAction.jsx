@@ -29,7 +29,7 @@ export const postRating = (data) => async (dispatch) => {
     }
   } catch (err) {
    
-    dispatch(postRatingFailure(err.response.data))
-    return err.response.data
+    dispatch(postRatingFailure((err.response?.data || { message: 'Network error, please try again' })))
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }

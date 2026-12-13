@@ -84,11 +84,11 @@ export const userLogin = (credential) => async (dispatch) => {
     }
    
   } catch (err) {
-    dispatch(UserLoginFailure(err.response.data))
+    dispatch(UserLoginFailure((err.response?.data || { message: 'Network error, please try again' })))
     setTimeout(() => {
       dispatch(resetUserDetail())
     }, 1000)
-    return err.response.data
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }
 
@@ -102,8 +102,8 @@ export const userRegister = (credential) => async (dispatch) => {
     }
   } catch (err) {
 
-    dispatch(UserRegisterFailure(err.response.data))
-    return err.response.data
+    dispatch(UserRegisterFailure((err.response?.data || { message: 'Network error, please try again' })))
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }
 
@@ -118,11 +118,11 @@ export const userDetail = () => async (dispatch) => {
       }, 1000)
     }
   } catch (err) {
-    dispatch(UserDetailFailure(err.response.data))
+    dispatch(UserDetailFailure((err.response?.data || { message: 'Network error, please try again' })))
     setTimeout(() => {
       dispatch(resetUserDetail())
     }, 1000)
-    return err.response.data
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }
 
@@ -137,11 +137,11 @@ export const userDetailUpdate = (detail) => async (dispatch) => {
       }, 1000)
     }
   } catch (err) {
-    dispatch(UserDetailUpdateFailure(err.response.data))
+    dispatch(UserDetailUpdateFailure((err.response?.data || { message: 'Network error, please try again' })))
     setTimeout(() => {
       dispatch(resetUserDetail())
     }, 1000)
-    return err.response.data
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }
 
@@ -157,10 +157,10 @@ export const updatePassword = (password) => async (dispatch) => {
       }, 1000)
     }
   } catch (err) {
-    dispatch(updatePasswordFailure(err.response.data))
+    dispatch(updatePasswordFailure((err.response?.data || { message: 'Network error, please try again' })))
     setTimeout(() => {
       dispatch(resetUserDetail())
     }, 1000)
-    return err.response.data
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }

@@ -27,7 +27,7 @@ export const getWishlist = () => async (dispatch) => {
       }, 1000)
     }
   } catch (err) {
-    dispatch(getWishlistFailure(err.response.data))
-    return err.response.data
+    dispatch(getWishlistFailure((err.response?.data || { message: 'Network error, please try again' })))
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }

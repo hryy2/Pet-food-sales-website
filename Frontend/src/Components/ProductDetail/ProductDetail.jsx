@@ -79,7 +79,11 @@ const ProductDetail = () => {
     } else if (!addToCartProductDetail.size) {
       toast.error('Choose size of product')
     } else {
-      await dispatch(addToCartProduct(addToCartProductDetail))
+      const error = await dispatch(addToCartProduct(addToCartProductDetail))
+      if (error) {
+        toast.error(error.message || 'Could not add to cart')
+        return
+      }
       await dispatch(getCart())
       toast.success('Added to cart')
     }
