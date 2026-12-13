@@ -1,5 +1,5 @@
 const express = require("express");
-const { authMiddleware} = require("../middlewares/authMiddleware");
+const { authMiddleware, isAdmin } = require("../middlewares/authMiddleware");
 const {
   createEnquiry,
   updateEnquiry,
@@ -11,8 +11,8 @@ const {
 const router = express.Router();
 
 router.post("/",  createEnquiry);
-router.put("/:id", authMiddleware, updateEnquiry);
-router.delete("/:id", authMiddleware, deleteEnquiry);
-router.get("/", getAllEnquiry);
-router.get("/:id", getEnquiry);
+router.put("/:id", authMiddleware, isAdmin, updateEnquiry);
+router.delete("/:id", authMiddleware, isAdmin, deleteEnquiry);
+router.get("/", authMiddleware, isAdmin, getAllEnquiry);
+router.get("/:id", authMiddleware, isAdmin, getEnquiry);
 module.exports = router;
