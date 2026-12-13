@@ -1,0 +1,156 @@
+const Product = require("../models/productModel");
+const ProductCategory = require("../models/productCategoryModel");
+const Enquiry = require("../models/enqModel");
+const { setupDatabase, createUser, createAdmin, createProduct, api, auth } = require("./helpers");
+
+setupDatabase();
+
+describe("search", () => {
+  test("regex metacharacters are matched literally", async () => {
+    await createProduct({ title: "C++ Kibble" });
+    await createProduct({ title: "Cat Food" });
+
+    const literal = await api().get("/api/product/search").query({ query: "c++" });
+    expect(literal.status).toBe(200);
+    expect(literal.body.data.map((p) => p.title)).toEqual(["C++ Kibble"]);
+
+    const evil = await api().get("/api/product/search").query({ query: "(a+)+$" });
+    expect(evil.status).toBe(404);
+
+    const dot = await api().get("/api/product/search").query({ query: "." });
+    expect(dot.status).toBe(404);
+  });
+
+  test("a missing or non-string query returns 400", async () => {
+    expect((await api().get("/api/product/search")).status).toBe(400);
+    expect((await api().get("/api/product/search?query[$ne]=x")).status).toBe(400);
+  });
+
+  test("the category filter escapes regex input too", async () => {
+    await ProductCategory.create({ title: "Dog (Large)" });
+    await ProductCategory.create({ title: "Dog Small" });
+    const res = await api().get("/api/productCategory").query({ category: "(large)" });
+    expect(res.status).toBe(200);
+    expect(res.body.map((c) => c.title)).toEqual(["Dog (Large)"]);
+  });
+});
+
+describe("products", () => {
+  test("admins can create and update products; derived fields are not writable", async () => {
+    const { token } = await createAdmin();
+    const create = await api()
+      .post("/api/product")
+      .set(auth(token))
+      .send({
+        title: "Salmon",
+        description: "Fish",
+        price: 20,
+        discount: 0,
+        category: "Cat",
+        brand: "Lovepet",
+        quantity: 3,
+        sold: 999,
+        totalRatings: 5,
+      });
+    expect(create.status).toBe(201);
+    expect(create.body.sold).toBe(0);
+    expect(create.body.totalRatings).toBe(0);
+
+    const update = await api().put(`/api/product/${create.body._id}`).set(auth(token)).send({ price: 25 });
+    expect(update.status).toBe(200);
+    expect(update.body.price).toBe(25);
+  });
+
+  test("getProductById returns 400 for a bad id and 404 for an unknown id", async () => {
+    expect((await api().get("/api/product/id/bad")).status).toBe(400);
+    expect((await api().get("/api/product/id/507f1f77bcf86cd799439011")).status).toBe(404);
+  });
+});
+
+describe("rating", () => {
+  test("stars must be an integer from 1 to 5", async () => {
+    const { token } = await createUser();
+    const product = await createProduct();
+    for (const star of [0, 6, 2.5, "abc"]) {
+      const res = await api()
+        .put("/api/product/rating")
+        .set(auth(token))
+        .send({ prodId: product._id.toString(), star });
+      expect(res.status).toBe(400);
+    }
+  });
+
+  test("rating again updates the user's existing rating and totalRatings is numeric", async () => {
+    const a = await createUser();
+    const b = await createUser();
+    const product = await createProduct();
+    const rate = (token, star) =>
+      api().put("/api/product/rating").set(auth(token)).send({ prodId: product._id.toString(), star, comment: "ok" });
+
+    await rate(a.token, 5);
+    await rate(b.token, 1);
+    const res = await rate(a.token, 3);
+    expect(res.status).toBe(200);
+    expect(res.body.ratings).toHaveLength(2);
+    expect(res.body.totalRatings).toBe(2);
+
+    const saved = await Product.findById(product._id).lean();
+    expect(typeof saved.totalRatings).toBe("number");
+    expect(saved.ratings.find((r) => r.postedBy.toString() === a.user._id.toString()).star).toBe(3);
+  });
+});
+
+describe("enquiries", () => {
+  test("anyone can submit an enquiry but cannot set its status", async () => {
+    const res = await api()
+      .post("/api/enquiry")
+      .send({ name: "Sam", email: "sam@example.com", mobile: "021", comment: "Hi", status: "Resolved" });
+    expect(res.status).toBe(201);
+    expect((await Enquiry.findById(res.body._id)).status).toBe("Submitted");
+  });
+
+  test("only admins can read enquiries", async () => {
+    await Enquiry.create({ name: "Sam", email: "sam@example.com", mobile: "021", comment: "Hi" });
+    const { token } = await createAdmin();
+    const res = await api().get("/api/enquiry").set(auth(token));
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(1);
+  });
+});
+
+describe("error handling and CORS", () => {
+  const withEnv = async (env, fn) => {
+    const previous = process.env.NODE_ENV;
+    process.env.NODE_ENV = env;
+    try {
+      return await fn();
+    } finally {
+      process.env.NODE_ENV = previous;
+    }
+  };
+
+  test("production errors do not include a stack trace", async () => {
+    const res = await withEnv("production", () => api().get("/api/does-not-exist"));
+    expect(res.status).toBe(404);
+    expect(res.body.stack).toBeUndefined();
+  });
+
+  test("development errors include a stack trace", async () => {
+    const res = await withEnv("development", () => api().get("/api/does-not-exist"));
+    expect(res.body.stack).toEqual(expect.any(String));
+  });
+
+  test("an invalid id is a 400, not a 500", async () => {
+    const { token } = await createUser();
+    const res = await api().get("/api/user/not-an-id").set(auth(token));
+    expect(res.status).toBe(400);
+  });
+
+  test("CORS only allows CLIENT_URL", async () => {
+    const allowed = await api().get("/api/brand").set("Origin", "http://localhost:3000");
+    expect(allowed.headers["access-control-allow-origin"]).toBe("http://localhost:3000");
+
+    const denied = await api().get("/api/brand").set("Origin", "https://evil.example");
+    expect(denied.headers["access-control-allow-origin"]).toBeUndefined();
+  });
+});
