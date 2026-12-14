@@ -3,7 +3,7 @@ import './Checkout.css'
 import React, { useState, useEffect } from 'react'
 import { toast } from 'react-toastify'
 import ClipLoader from 'react-spinners/ClipLoader'
-import { FaIndianRupeeSign } from 'react-icons/fa6'
+import { formatPrice } from '../../utils/price'
 import { userDetail } from '../../services/Authentication/authAction'
 import { getCart } from '../../services/Cart/CartAction'
 import { useNavigate } from 'react-router-dom'
@@ -104,8 +104,7 @@ function Checkout() {
               <div className='totalContainer'>
                 <p className='subTotal'>Subtotal</p>
                 <p className=' subTotal'>
-                  <FaIndianRupeeSign size={14} />
-                  {Cart.totalPrice}
+                  {formatPrice(Cart.totalPrice)}
                 </p>
               </div>
               <div className='totalContainer'>
@@ -115,7 +114,7 @@ function Checkout() {
             </div>
             <div className='totalContainer'>
               <p className='subTotal'>Total Amount</p>
-              <p className=' subTotal'>Rs. {Cart.totalPrice}</p>
+              <p className=' subTotal'>{formatPrice(Cart.totalPrice)}</p>
             </div>
             <div className='proceedToCheckOut'>
               <p onClick={placeOrder} className='continueShop'>

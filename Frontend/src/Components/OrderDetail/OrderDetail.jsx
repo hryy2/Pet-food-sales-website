@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { getOrder } from '../../services/Order/OrderAction'
-import { FaIndianRupeeSign } from 'react-icons/fa6'
+import { formatPrice } from '../../utils/price'
 import './OrderDetail.css'
 function OrderDetail() {
   const { id } = useParams()
@@ -45,8 +45,7 @@ function OrderDetail() {
                         </p>
                       </div>
                       <p className='flex flex-row items-center'>
-                        <FaIndianRupeeSign size={14} />
-                        {product.product.price}
+                        {formatPrice(product.product.price)}
                       </p>
                     </div>
                   </div>
