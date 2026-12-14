@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import './Cart.css'
-import { FaIndianRupeeSign } from 'react-icons/fa6'
+import { formatPrice, discountedUnitPrice } from '../../utils/price'
 import { HiMiniMinus } from 'react-icons/hi2'
 import { IoAdd } from 'react-icons/io5'
 import { MdDelete } from 'react-icons/md'
@@ -90,15 +90,10 @@ const AddToCart = () => {
                     </p>
                     <div className="text-right">
                       <p className="text-green-600 font-semibold flex items-center gap-1">
-                        <FaIndianRupeeSign />
-                        {Math.floor(
-                          item.productId.price * item.quantity -
-                            (item.productId.price * item.quantity * item.productId.discount) / 100
-                        )}
+                        {formatPrice(discountedUnitPrice(item.productId) * item.quantity)}
                       </p>
                       <p className="line-through text-sm text-gray-400">
-                        <FaIndianRupeeSign size={12} />
-                        {item.productId.price * item.quantity}
+                        {formatPrice(item.productId.price * item.quantity)}
                       </p>
                       <p className="text-sm text-red-500">{item.productId.discount}% off</p>
                     </div>
@@ -164,7 +159,7 @@ const AddToCart = () => {
               <div className="flex justify-between">
                 <span>Subtotal</span>
                 <span>
-                  <FaIndianRupeeSign className="inline-block" size={12} /> {Cart.totalPrice}
+                  {formatPrice(Cart.totalPrice)}
                 </span>
               </div>
               <div className="flex justify-between">
@@ -174,7 +169,7 @@ const AddToCart = () => {
               <div className="flex justify-between font-semibold border-t pt-2">
                 <span>Total</span>
                 <span>
-                  Rs. <strong>{Cart.totalPrice}</strong>
+                  <strong>{formatPrice(Cart.totalPrice)}</strong>
                 </span>
               </div>
             </div>

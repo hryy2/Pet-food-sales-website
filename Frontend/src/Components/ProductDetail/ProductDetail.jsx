@@ -1,7 +1,7 @@
 import './ProductDetail.css'
 import { FaRegHeart, FaHeart } from 'react-icons/fa'
 import ReactStars from 'react-rating-stars-component'
-import { FaIndianRupeeSign } from 'react-icons/fa6'
+import { formatPrice, discountedUnitPrice } from '../../utils/price'
 import { useEffect, useState } from 'react'
 import Button from '../Button/Button.jsx'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -166,10 +166,9 @@ const ProductDetail = () => {
             <div className='product-detail-right'>
               <div className='product-price'>
                 <p className='price'>
-                  <FaIndianRupeeSign size={18} />
-                  {Math.floor(aProduct.price - (aProduct.price * aProduct.discount) / 100)}
+                  {formatPrice(discountedUnitPrice(aProduct))}
                 </p>
-                <p className='discounted-price'>{aProduct.price}</p>
+                <p className='discounted-price'>{formatPrice(aProduct.price)}</p>
                 <p className='discount'>{aProduct.discount}% off</p>
               </div>
 

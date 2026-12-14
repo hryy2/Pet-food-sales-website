@@ -1,3 +1,5 @@
+import { formatPrice } from '../../utils/price'
+
 const SearchResults = ({ results }) => {
   return (
     <div>
@@ -5,7 +7,7 @@ const SearchResults = ({ results }) => {
         <div key={item._id} className="search-result-item">
           <h3>{item.name}</h3>
           <p>{item.description}</p>
-          <p>{item.price}</p>
+          <p>{formatPrice(item.price)}</p>
         </div>
       ))}
     </div>
