@@ -4,7 +4,7 @@ import logo from '../../assets/images/logo.png'
 import './Header.css'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useState, useEffect, useRef } from 'react'
-import { RiSearchLine } from 'react-icons/ri'
+import { RiSearchLine, RiMenuLine, RiCloseLine } from 'react-icons/ri'
 import { pages } from '../../assets/ImportantData/pagesNameAndPath'
 import { useDispatch, useSelector } from 'react-redux'
 import { getAllCategory, getCategory } from '../../services/Category/CategoryActions'
@@ -67,6 +67,16 @@ const Header = ({ setSearchResults, searchResults }) => {
       document.removeEventListener('click', handleClickOutside);
     };
   }, []);
+
+  // 按 Esc 关闭移动端菜单
+  useEffect(() => {
+    if (!hamBurger) return undefined;
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') setHamBurger(false);
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [hamBurger]);
 
   return (
     <div className='w-[screen]'>
@@ -158,25 +168,41 @@ const Header = ({ setSearchResults, searchResults }) => {
                     </div>
                   )
                 )}
+                {/* 移动端菜单按钮 */}
+                <button
+                  type='button'
+                  className='menu-toggle md:hidden'
+                  aria-label={hamBurger ? 'Close menu' : 'Open menu'}
+                  aria-expanded={hamBurger}
+                  aria-controls='mobile-nav'
+                  onClick={() => setHamBurger((open) => !open)}
+                >
+                  {hamBurger ? (
+                    <RiCloseLine size={28} color='white' aria-hidden='true' />
+                  ) : (
+                    <RiMenuLine size={28} color='white' aria-hidden='true' />
+                  )}
+                </button>
               </div>
             </div>
           </div>
         </div>
         <ul
-          className={`navSecond bg-[#004AAD] md:flex md:justify-center ${hamBurger ? 'opacity-100 left-[0px]' : 'opacity-0'} md:items-center z-[1] md:z-auto md:static w-full left-0 md:w-auto md:py-0 py-2 md:pl-0 pl-7 md:opacity-100 absolute opacity-0 transition-all ease-out duration-500`}
+          id='mobile-nav'
+          className={`navSecond bg-[#004AAD] md:flex md:justify-center md:items-center z-[1] md:z-auto absolute md:static w-full left-0 md:w-auto py-2 md:py-0 pl-7 md:pl-0 transition-all ease-out duration-500 md:opacity-100 md:visible md:pointer-events-auto ${hamBurger ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'}`}
         >
           {hamBurger && !isLoginPage && (
             <div className='flex items-center justify-between md:hidden'>
-              {!isLoginPage && token === null && (
+              {!isLoginPage && !token && (
                 <li className='mx-6 my-4 hamlink md:my-0 text-white font-semibold'>
-                  <NavLink onClick={() => setHamBurger(!hamBurger)} to='/login'>
+                  <NavLink onClick={() => setHamBurger(false)} to='/login'>
                     Login
                   </NavLink>
                 </li>
               )}
-              {token !== null && (
+              {token && (
                 <li className='mx-6 my-4 hamlink md:my-0 text-white font-semibold'>
-                  <NavLink onClick={() => setHamBurger(!hamBurger)} to='/userProfile'>
+                  <NavLink onClick={() => setHamBurger(false)} to='/userProfile'>
                     Profile
                   </NavLink>
                 </li>
@@ -188,7 +214,7 @@ const Header = ({ setSearchResults, searchResults }) => {
             <div key={item.name} className='flex items-center justify-between'>
               <li className='mx-6 my-4 link md:my-0 text-white font-semibold'>
                 <NavLink
-                  onClick={() => setHamBurger(!hamBurger)}
+                  onClick={() => setHamBurger(false)}
                   className={({ isActive }) => `nav-link ${isActive ? 'underline' : ''}`}
                   to={`${item.route}`}
                 >
