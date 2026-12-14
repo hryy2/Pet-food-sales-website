@@ -89,10 +89,10 @@ const Header = ({ setSearchResults, searchResults }) => {
                 </Link>
               </span>
             </div>
-            <div ref={divRef} className='md:flex-1 order-2 flex-[100%]'>
+            <div ref={divRef} className='md:flex-1 order-2 flex-[100%] min-w-0'>
               <div
                 onClick={() => setSearchDiv(true)}
-                className='flex items-center md:my-0 mt-2 justify-between w-[100vw] md:w-[60vw] searchBox'
+                className='flex items-center md:my-0 mt-3 justify-between searchBox'
               >
                 <input
                   type="text"
@@ -129,7 +129,7 @@ const Header = ({ setSearchResults, searchResults }) => {
                 )}
               </div>
             </div>
-            <div className='flex-col items-end justify-end flex-1 order-2 md:flex md:order-3 box3'>
+            <div className='flex-col items-end justify-end flex-1 md:flex-none order-1 md:flex md:order-3 box3'>
               <div className='flex justify-end gap-1 md:gap-1 items-center pr-2'>
                 {/* Wishlist */}
                 <div className="header-icon-group" onClick={() => navigate('/wishlist')}>
