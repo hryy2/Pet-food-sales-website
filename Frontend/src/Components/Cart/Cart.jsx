@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import './Cart.css'
 import { FaIndianRupeeSign } from 'react-icons/fa6'
 import { HiMiniMinus } from 'react-icons/hi2'
@@ -13,7 +13,6 @@ import { toast } from 'react-toastify'
 import ClipLoader from 'react-spinners/ClipLoader'
 import { addProductInWishlist } from '../../services/Products/ProductsActions'
 import { getWishlist } from '../../services/Wishlist/WishlistAction'
-import { applyCoupan, applyCoupanResetState } from '../../services/Coupan/CoupanAction'
 import Cookies from 'js-cookie'
 
 const AddToCart = () => {
@@ -22,18 +21,13 @@ const AddToCart = () => {
 
   useEffect(() => {
     if (Cookies.get('LovepetUserToken')) {
-      dispatch(applyCoupanResetState())
       dispatch(getCart())
       dispatch(getWishlist())
     }
   }, [])
 
-  const [coupanCode, setCoupanCode] = useState('')
   const cart = useSelector((state) => state.cart)
   const wishlist = useSelector((state) => state.wishlist)
-  const coupan = useSelector((state) => state.Coupan)
-
-  const { loading: coupanLoading, cartPriceUsingCoupan, error, isSuccess: couponSuccess } = coupan
   const { Wishlist } = wishlist
   const { Cart, loading } = cart
 
@@ -44,7 +38,8 @@ const AddToCart = () => {
       color: product.color,
       size: product.size,
     }
-    await dispatch(addToCartProduct(data))
+    const error = await dispatch(addToCartProduct(data))
+    if (error) toast.error(error.message || 'Could not update quantity')
     await dispatch(getCart())
   }
 
@@ -65,14 +60,9 @@ const AddToCart = () => {
     }
   }
 
-  const apply = (coupan) => {
-    dispatch(applyCoupanResetState())
-    dispatch(applyCoupan(coupan))
-  }
-
   return (
     <div className="w-full min-h-[60vh] px-4 md:px-10 py-6">
-      {(loading || coupanLoading) && (
+      {loading && (
         <div className="fixed inset-0 bg-white/70 z-50 flex items-center justify-center">
           <ClipLoader color="#52ab98" size={35} />
         </div>
@@ -93,7 +83,7 @@ const AddToCart = () => {
                 <div className="flex-1 space-y-2">
                   <div className="flex justify-between items-center">
                     <p
-                      onClick={() => navigate(`/productDetail/${item.productId.slug}`)}
+                      onClick={() => navigate(`/productdetail/${item.productId._id}`)}
                       className="text-lg font-medium cursor-pointer hover:underline"
                     >
                       {item.productId.title.slice(0, 30)} | {item.productId.brand}
@@ -168,18 +158,7 @@ const AddToCart = () => {
                 {new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toLocaleDateString('en-GB')}
               </span>
             </p>
-            {error && <p className="text-red-500 text-sm mb-1">Invalid Coupon</p>}
-            {couponSuccess && <p className="text-green-500 text-sm mb-1">Coupon Applied</p>}
-            <div className="flex gap-2 mb-4">
-              <input
-                type="text"
-                placeholder="Enter coupon code"
-                className="flex-1 border rounded px-3 py-2 text-sm"
-                value={coupanCode}
-                onChange={(e) => setCoupanCode(e.target.value)}
-              />
-              <Button title="Apply" onClick={() => apply(coupanCode)} />
-            </div>
+            {/* Coupon input hidden: the backend has no coupon endpoint yet. */}
 
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
@@ -189,20 +168,13 @@ const AddToCart = () => {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span>Discount</span>
-                <span className="text-red-500">
-                  -<FaIndianRupeeSign className="inline-block" size={12} />
-                  {cartPriceUsingCoupan ? Cart.totalPrice - cartPriceUsingCoupan : 0}
-                </span>
-              </div>
-              <div className="flex justify-between">
                 <span>Delivery</span>
                 <span className="text-green-600">Free</span>
               </div>
               <div className="flex justify-between font-semibold border-t pt-2">
                 <span>Total</span>
                 <span>
-                  Rs. <strong>{cartPriceUsingCoupan || Cart.totalPrice}</strong>
+                  Rs. <strong>{Cart.totalPrice}</strong>
                 </span>
               </div>
             </div>

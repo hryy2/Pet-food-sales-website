@@ -1,93 +1,81 @@
 import { baseUrl } from '../../utils/baseUrl'
 import axios from 'axios'
-import { Config } from '../../utils/AxiosConfig'
-export const verifyOtpRqst = () => ({
-  type: 'VERIFY_OTP_REQUEST',
-})
 
-export const verifyOtpSuccess = (verify) => ({
-  type: 'VERIFY_OTP_SUCCESS',
-  payload: { verify },
-})
+// Forgot-password flow:
+//   1. sendOtpForgotPassword(email)        POST /user/forgot-password-token
+//   2. verifyOtpForgotPassword(otp, email) POST /user/verify-otp
+//   3. resetForgottenPassword(...)         PUT  /user/reset-password
+// Each thunk resolves to undefined on success, or to an error object.
 
-export const verifyOtpFailure = () => ({
-  type: 'VERIFY_OTP_FAILURE',
-})
 export const verifyOtpFrogotPasswordRqst = () => ({
   type: 'VERIFY_OTP_FORGOT_REQUEST',
 })
-
 export const verifyOtpFrogotPasswordSuccess = (verify) => ({
   type: 'VERIFY_OTP_FORGOT_SUCCESS',
   payload: { verify },
 })
-
-export const verifyOtpFrogotPasswordFailure = () => ({
+export const verifyOtpFrogotPasswordFailure = (error) => ({
   type: 'VERIFY_OTP_FORGOT_FAILURE',
+  payload: error,
 })
 export const forgotPasswordRqst = () => ({
   type: 'FORGOT_PASSWORD_REQUEST',
 })
-
 export const forgotPasswordSuccess = () => ({
   type: 'FORGOT_PASSWORD_SUCCESS',
 })
-
-export const forgotPasswordFailure = () => ({
+export const forgotPasswordFailure = (error) => ({
   type: 'FORGOT_PASSWORD_FAILURE',
+  payload: error,
 })
-export const resetVerifcationState=()=>({
-  type:'VERIFY_RESET_STATE'
+export const resetPasswordRqst = () => ({
+  type: 'RESET_PASSWORD_REQUEST',
 })
-export const verifyOtp = (otp, email) => async (dispatch) => {
-  const data = { email: email, otp: otp }
-  dispatch(verifyOtpRqst())
-  try {
-    const response = await axios.post(`${baseUrl}/user/verify-account`, data)
+export const resetPasswordSuccess = () => ({
+  type: 'RESET_PASSWORD_SUCCESS',
+})
+export const resetPasswordFailure = (error) => ({
+  type: 'RESET_PASSWORD_FAILURE',
+  payload: error,
+})
+export const resetVerifcationState = () => ({
+  type: 'VERIFY_RESET_STATE',
+})
 
-    if (response) {
-      await dispatch(verifyOtpSuccess(response.data.message))
-    }
-  } catch (err) {
-    
-    dispatch(verifyOtpFailure(err.response))
-    return err.response
-  }
-}
-export const verifyOtpForgotPassword = (otp, email) => async (dispatch) => {
-  const data = { email: email, enteredOTP: otp }
- 
-  dispatch(verifyOtpFrogotPasswordRqst())
-  try {
-    const response = await axios.post(`${baseUrl}/user/verify-otp`, data)
- 
-    if (response) {
-      await dispatch(verifyOtpFrogotPasswordSuccess(response.data.message))
-    }
-  } catch (err) {
-   
-    dispatch(verifyOtpFrogotPasswordFailure(err.response))
-    return err.response
-  }
-}
-export const sendOtpForgotPassword = ( email) => async (dispatch) => {
- 
-  const data = { email: email }
+const errorFrom = (err) => err.response?.data || { message: 'Network error, please try again' }
+
+export const sendOtpForgotPassword = (email) => async (dispatch) => {
   dispatch(forgotPasswordRqst())
   try {
-    const response = await axios.post(`${baseUrl}/user/forgot-password-token`, data)
-    if (response) {
-     
-      await dispatch(forgotPasswordSuccess(response.data.message))
-      setTimeout(() => {
-        dispatch(resetVerifcationState())
-      }, 1000)
-    }
+    await axios.post(`${baseUrl}/user/forgot-password-token`, { email })
+    dispatch(forgotPasswordSuccess())
   } catch (err) {
-    dispatch(forgotPasswordFailure(err.response))
-    setTimeout(() => {
-      dispatch(resetVerifcationState())
-    }, 1000)
-    return err.response
+    const error = errorFrom(err)
+    dispatch(forgotPasswordFailure(error))
+    return error
+  }
+}
+
+export const verifyOtpForgotPassword = (otp, email) => async (dispatch) => {
+  dispatch(verifyOtpFrogotPasswordRqst())
+  try {
+    const response = await axios.post(`${baseUrl}/user/verify-otp`, { email, otp: String(otp) })
+    dispatch(verifyOtpFrogotPasswordSuccess(response.data.message))
+  } catch (err) {
+    const error = errorFrom(err)
+    dispatch(verifyOtpFrogotPasswordFailure(error))
+    return error
+  }
+}
+
+export const resetForgottenPassword = ({ email, otp, password }) => async (dispatch) => {
+  dispatch(resetPasswordRqst())
+  try {
+    await axios.put(`${baseUrl}/user/reset-password`, { email, otp: String(otp), password })
+    dispatch(resetPasswordSuccess())
+  } catch (err) {
+    const error = errorFrom(err)
+    dispatch(resetPasswordFailure(error))
+    return error
   }
 }

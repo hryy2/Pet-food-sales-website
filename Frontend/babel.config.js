@@ -1,6 +1,7 @@
 module.exports = {
   presets: [
     '@babel/preset-env',
-    '@babel/preset-react' // 这个让 Babel 能识别 JSX
-  ]
+    // Automatic runtime, like CRA: components don't need to import React for JSX.
+    ['@babel/preset-react', { runtime: 'automatic' }],
+  ],
 }

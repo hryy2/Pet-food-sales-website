@@ -1,70 +1,51 @@
+const os = require("os");
+const path = require("path");
+const fs = require("fs/promises");
 const multer = require("multer");
 const sharp = require("sharp");
-const path = require("path");
-const { promisify } = require('util');
-const fs = require("fs");
- 
+const httpError = require("../utils/httpError");
+
+// Uploads are staged in the OS temp dir (writable on serverless hosts too)
+// and removed once they have been sent to Cloudinary.
 const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, path.join(__dirname, "../public/images/"));
-  },
-  filename: function (req, file, cb) {
-    const uniquesuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-    const filename = file.originalname.replace(/\.[^/.]+$/, ''); // remove existing extension
-    const extension = path.extname(file.originalname);  
-    cb(null, filename + "-" + uniquesuffix + extension);
+  destination: (req, file, cb) => cb(null, os.tmpdir()),
+  filename: (req, file, cb) => {
+    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+    cb(null, `upload-${uniqueSuffix}${path.extname(file.originalname).toLowerCase()}`);
   },
 });
 
 const multerFilter = (req, file, cb) => {
-  if (file.mimetype.startsWith("image")) {
+  if (file.mimetype.startsWith("image/")) {
     cb(null, true);
   } else {
-    cb({ message: "Unsupported file format" }, false);
+    cb(httpError(400, "Unsupported file format"), false);
   }
 };
 
 const uploadPhoto = multer({
-  storage: storage,
+  storage,
   fileFilter: multerFilter,
   limits: { fileSize: 1000000 },
 });
 
+// Resizes every uploaded image to a 300x300 JPEG and points file.path at the
+// resized copy, deleting the original.
 const productImgResize = async (req, res, next) => {
-  if (!req.files){ 
-    return next();}
-  await Promise.all(
-    req.files.map(async (file) => {
-      console.log(file)
-      await sharp(file.path)
-        .resize(300, 300)
-        .toFormat("jpeg")
-        .jpeg({ quality: 90 })
-        .toFile(`public/images/products/${file.filename}`);
-      fs.unlinkSync(`public/images/products/${file.filename}`);
-
-    })
-  );
-  next();
+  if (!req.files || req.files.length === 0) return next();
+  try {
+    await Promise.all(
+      req.files.map(async (file) => {
+        const resizedPath = `${file.path}-300.jpeg`;
+        await sharp(file.path).resize(300, 300).toFormat("jpeg").jpeg({ quality: 90 }).toFile(resizedPath);
+        await fs.unlink(file.path).catch(() => {});
+        file.path = resizedPath;
+      })
+    );
+    next();
+  } catch (err) {
+    next(err);
+  }
 };
 
-
- const blogImgResize = async (req, res, next) => {
-   if (!req.files) return next();
-   await Promise.all(
-     req.files.map(async (file) => {
-       await sharp(file.path)
-         .resize(300, 300)
-         .toFormat("jpeg")
-         .jpeg({ quality: 90 })
-         .toFile(`public/images/blogs/${file.filename}`);
-       fs.unlinkSync(`public/images/blogs/${file.filename}`);
-          
-     })
-   );
-   next();
- };
-
-
-
-module.exports = { uploadPhoto, productImgResize, blogImgResize }
+module.exports = { uploadPhoto, productImgResize };

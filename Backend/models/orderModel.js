@@ -10,6 +10,8 @@ var orderSchema = new mongoose.Schema(
           ref: "Product",
         },
         count: Number,
+        // Discounted unit price at the time of purchase.
+        price: Number,
         color: String,
         size:String,
         address:Object

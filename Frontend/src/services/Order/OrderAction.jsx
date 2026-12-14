@@ -38,8 +38,8 @@ export const getOrder = () => async (dispatch) => {
     }
   } catch (err) {
    
-    dispatch(getOrderFailure(err.response.data))
-    return err.response.data
+    dispatch(getOrderFailure((err.response?.data || { message: 'Network error, please try again' })))
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }
 
@@ -55,7 +55,8 @@ export const createOrder = (data) => async (dispatch) => {
     }
   } catch (err) {
    
-    dispatch(createOrderFailure(err.response.data))
-    return err.response.data
+    const error = err.response?.data || { message: 'Network error, please try again' }
+    dispatch(createOrderFailure(error))
+    return error
   }
 }
