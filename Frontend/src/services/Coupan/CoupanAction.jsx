@@ -26,7 +26,7 @@ export const applyCoupan = (coupan) => async (dispatch) => {
     }
   } catch (err) {
     
-    dispatch(applyCoupanFailure(err.response.data))
-    return err.response.data
+    dispatch(applyCoupanFailure((err.response?.data || { message: 'Network error, please try again' })))
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }

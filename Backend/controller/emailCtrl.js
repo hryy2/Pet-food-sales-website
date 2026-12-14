@@ -1,33 +1,32 @@
-const nodemailer = require("nodemailer")
-const asyncHandler=require("express-async-handler")
+const nodemailer = require("nodemailer");
 
-const sendEmail =asyncHandler(async(data,req,res)=>{
+let transporter;
+const getTransporter = () => {
+  if (!transporter) {
+    transporter = nodemailer.createTransport({
+      host: process.env.MAIL_HOST || "smtp.gmail.com",
+      port: Number(process.env.MAIL_PORT) || 465,
+      secure: true,
+      auth: {
+        user: process.env.MAIL_ID,
+        pass: process.env.MAIL_PASSWORD,
+      },
+    });
+  }
+  return transporter;
+};
 
-const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
-  port: 465,
-  secure: true,
-  auth: {
-    user: process.env.MAIL_ID,
-    pass: process.env.MAIL_PASSWORD
-  },
-});
-   
-async function main() {
-  const info = await transporter.sendMail({
-    from: '"Lovepet" <abc@gmail.com>', 
-    to: data.to, // list of receivers
-    subject: data.subject, 
-    text: data.text, 
-    html:  data.htm, 
-  });
+// Sends an email in the background. Failures are logged, never thrown,
+// so a mail outage cannot change the API response (or leak account existence).
+const sendEmail = (data) =>
+  getTransporter()
+    .sendMail({
+      from: `"Lovepet" <${process.env.MAIL_ID}>`,
+      to: data.to,
+      subject: data.subject,
+      text: data.text,
+      html: data.htm,
+    })
+    .catch((err) => console.error("Failed to send email:", err.message));
 
-  console.log("Message sent: %s", info.messageId);
-  
-}
-
-main().catch(console.error);
-
-})
-
-module.exports=sendEmail;
+module.exports = sendEmail;

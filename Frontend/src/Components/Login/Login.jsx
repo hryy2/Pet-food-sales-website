@@ -10,6 +10,8 @@ import { toast } from 'react-toastify'
 import { userLogin } from '../../services/Authentication/authAction.jsx'
 import ClipLoader from 'react-spinners/ClipLoader'
 import { getAllCategory } from '../../services/Category/CategoryActions.jsx'
+import { sendOtpForgotPassword } from '../../services/Verification/VerifyAction.jsx'
+import OtpForgotPassword from '../OtpForgotPassword/OtpForgotPassword.jsx'
 
 const Login = () => {
   const dispatch = useDispatch()
@@ -17,6 +19,7 @@ const Login = () => {
 
   const [secure, setSecure] = useState(true)
   const [credential, setCredential] = useState({ email: '', password: '' })
+  const [resetEmail, setResetEmail] = useState(null)
 
   useEffect(() => {
     dispatch(getAllCategory())
@@ -37,11 +40,17 @@ const Login = () => {
     await dispatch(userLogin(credential))
   }
 
-  const forgotPassword = () => {
-    if (!credential.email) {
+  const forgotPassword = async () => {
+    const email = credential.email.trim()
+    if (!email) {
       toast.error('*Email field is required')
+      return
+    }
+    const error = await dispatch(sendOtpForgotPassword(email))
+    if (error) {
+      toast.error(error.message || 'Could not send the code, please try again')
     } else {
-      toast.info('Forgot password feature not implemented yet')
+      setResetEmail(email)
     }
   }
 
@@ -54,6 +63,10 @@ const Login = () => {
       toast.success('Login Successful')
     }
   }, [isLoginSuccess])
+
+  if (resetEmail) {
+    return <OtpForgotPassword email={resetEmail} onDone={() => setResetEmail(null)} />
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4 loginCard">

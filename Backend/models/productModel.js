@@ -51,12 +51,13 @@ var productSchema = new mongoose.Schema({
   size:[],
   
   ratings: [{
-    star: Number,
+    star: { type: Number, min: 1, max: 5 },
     comment:String,
     postedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
   }],
+  // Average star rating (rounded). Was a String before; see scripts/migrate-total-ratings.js.
   totalRatings:{
-    type:String,
+    type:Number,
     default:0,
   }
 },{timestamps:true});

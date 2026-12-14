@@ -54,8 +54,8 @@ export const getProduct = (filter) => async (dispatch) => {
     }
   } catch (err) {
   
-    dispatch(getProductFailure(err.response.data))
-    return err.response.data
+    dispatch(getProductFailure((err.response?.data || { message: 'Network error, please try again' })))
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }
 export const getAllProduct = () => async (dispatch) => {
@@ -71,8 +71,8 @@ export const getAllProduct = () => async (dispatch) => {
     }
   } catch (err) {
     
-    dispatch(getProductFailure(err.response.data))
-    return err.response.data
+    dispatch(getProductFailure((err.response?.data || { message: 'Network error, please try again' })))
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }
 
@@ -114,8 +114,8 @@ export const getProductsByKeyword = (keyword) => async (dispatch) => {
 //       }, 1000)
 //     }
 //   } catch (err) {
-//     dispatch(getProductByIdFailure(err.response.data))
-//     return err.response.data
+//     dispatch(getProductByIdFailure((err.response?.data || { message: 'Network error, please try again' })))
+//     return (err.response?.data || { message: 'Network error, please try again' })
 //   }
 // }
 export const getProductById = (id) => async (dispatch) => {
@@ -156,7 +156,7 @@ export const addProductInWishlist = (prodId) => async (dispatch) => {
     }
   } catch (err) {
   
-    dispatch(addProductInWishlistFailure(err.response.data))
-    return err.response.data
+    dispatch(addProductInWishlistFailure((err.response?.data || { message: 'Network error, please try again' })))
+    return (err.response?.data || { message: 'Network error, please try again' })
   }
 }

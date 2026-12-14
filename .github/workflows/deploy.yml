@@ -24,18 +24,22 @@ jobs:
           env: production
           desc: 开始触发 Jenkins 自动部署
 
-      # Step 2: Trigger Jenkins webhook (注意这里就是你自己本地 Jenkins 的 webhook 地址)
+      # Step 2: Trigger the Jenkins webhook. -f makes curl exit non-zero on HTTP errors,
+      # so a failed trigger fails the job instead of being reported as a success.
       - name: Trigger Jenkins Webhook
+        env:
+          JENKINS_WEBHOOK_URL: ${{ secrets.JENKINS_WEBHOOK_URL }}
         run: |
-          curl -X POST ${{ secrets.JENKINS_WEBHOOK_URL }}
+          curl -fsS --retry 3 --retry-delay 5 --max-time 60 -X POST "$JENKINS_WEBHOOK_URL"
 
-      # Step 3: 标记部署成功（这里你也可以根据情况添加失败状态）
+      # Step 3: Mark the GitHub deployment with the real outcome of the job.
       - name: Finish deployment
+        if: always()
         uses: bobheadxi/deployments@v1
         with:
           step: finish
           token: ${{ secrets.PAT_TOKEN }}
           env: production
-          status: success
-          desc: Jenkins 自动部署完成
+          status: ${{ job.status }}
+          desc: Jenkins deployment ${{ job.status }}
           deployment_id: ${{ steps.deployment_start.outputs.deployment_id }}

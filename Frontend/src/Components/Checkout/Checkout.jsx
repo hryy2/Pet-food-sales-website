@@ -1,10 +1,8 @@
 import { useSelector, useDispatch } from 'react-redux'
 import './Checkout.css'
 import React, { useState, useEffect } from 'react'
-import { applyCoupan, applyCoupanResetState } from '../../services/Coupan/CoupanAction'
 import { toast } from 'react-toastify'
 import ClipLoader from 'react-spinners/ClipLoader'
-import Button from '../Button/Button'
 import { FaIndianRupeeSign } from 'react-icons/fa6'
 import { userDetail } from '../../services/Authentication/authAction'
 import { getCart } from '../../services/Cart/CartAction'
@@ -13,17 +11,16 @@ import { createOrder } from '../../services/Order/OrderAction'
 function Checkout() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
-  const coupan = useSelector((state) => state.Coupan)
   const user = useSelector((state) => state.auth)
   const cart = useSelector((state) => state.cart)
   const orderLoading = useSelector((state) => state.order.loading)
   const { loading: userDetailLoading, userInformation } = user
   const { Cart, loading } = cart
-  const { loading: coupanLoading, cartPriceUsingCoupan, error, isSuccess: couponSuccess } = coupan
+  // The order total is computed by the server from the cart; only the
+  // payment method and the chosen saved address are sent.
   const [orderDetail, setOrderDetail] = useState({
     address: '',
-    totalPriceAfterDiscount: '',
-    COD: 'true',
+    COD: true,
   })
   useEffect(() => {
     dispatch(userDetail())
@@ -32,31 +29,29 @@ function Checkout() {
   useEffect(() => {
     setOrderDetail((prevOrderDetail) => ({
       ...prevOrderDetail,
-      address: userInformation?.address[0],
+      address: userInformation?.address?.[0],
     }))
   }, [userInformation])
-  useEffect(() => {
-    setOrderDetail((prevOrderDetail) => ({
-      ...prevOrderDetail,
-      totalPriceAfterDiscount: cartPriceUsingCoupan || Cart.totalPrice,
-    }))
-  }, [cartPriceUsingCoupan, Cart])
-  const [coupanCode, setCoupanCode] = useState('')
-  const apply = (coupan) => {
-    dispatch(applyCoupanResetState())
-    dispatch(applyCoupan(coupan))
-  }
   const placeOrder = async () => {
-    await dispatch(createOrder(orderDetail))
+    if (!orderDetail.address?._id) {
+      toast.error('Please add or select a delivery address')
+      return
+    }
+    const error = await dispatch(createOrder({ COD: orderDetail.COD, address: orderDetail.address._id }))
+    if (error) {
+      toast.error(error.message || 'Could not place your order')
+      return
+    }
+    dispatch(getCart())
     navigate('/order-success')
   }
   return (
     <div className='flex '>
-      {(userDetailLoading || coupanLoading || orderLoading) && (
+      {(userDetailLoading || orderLoading) && (
         <div className='loader'>
           <ClipLoader
             color={'#52ab98'}
-            loading={userDetailLoading || coupanLoading || orderLoading}
+            loading={userDetailLoading || orderLoading}
             size={25}
             aria-label='Loading Spinner'
             data-testid='loader'
@@ -70,7 +65,7 @@ function Checkout() {
             <div className='addresses'>
               {userInformation &&
                 userInformation.address?.map((item) => (
-                  <div className='selectaddressBox'>
+                  <div key={item._id} className='selectaddressBox'>
                     <input
                       type='checkbox'
                       checked={orderDetail.address?._id === item._id}
@@ -104,20 +99,7 @@ function Checkout() {
               {new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toLocaleDateString('en-GB')}
             </p>
             <p className='mt-5'></p>
-            {error && <p className='invalid'>Invalid Coupon</p>}
-            {couponSuccess && <p className='valid'>Coupon applied</p>}
-            <div className=' cartCoupan'>
-              <input
-                value={coupanCode}
-                onChange={(e) => setCoupanCode(e.target.value)}
-                className='cartPromoCode'
-                type='text'
-                placeholder='Enter coupon code'
-              />
-              <div onClick={() => apply(coupanCode)}>
-                <Button title={'Apply'} />
-              </div>
-            </div>
+            {/* Coupon input hidden: the backend has no coupon endpoint yet. */}
             <div className=' cartPriceContainer'>
               <div className='totalContainer'>
                 <p className='subTotal'>Subtotal</p>
@@ -127,20 +109,13 @@ function Checkout() {
                 </p>
               </div>
               <div className='totalContainer'>
-                <p className='smallHeadPrice'>Discount</p>
-                <p className='smallHeadPrice'>
-                  -<FaIndianRupeeSign size={12} />
-                  {cartPriceUsingCoupan ? Cart.totalPrice - cartPriceUsingCoupan : 0}
-                </p>
-              </div>
-              <div className='totalContainer'>
                 <p className='smallHeadPrice'>Delivery</p>
                 <p className='smallHeadPrice'> Free</p>
               </div>
             </div>
             <div className='totalContainer'>
               <p className='subTotal'>Total Amount</p>
-              <p className=' subTotal'>Rs. {cartPriceUsingCoupan || Cart.totalPrice}</p>
+              <p className=' subTotal'>Rs. {Cart.totalPrice}</p>
             </div>
             <div className='proceedToCheckOut'>
               <p onClick={placeOrder} className='continueShop'>

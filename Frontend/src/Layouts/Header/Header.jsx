@@ -16,7 +16,7 @@ import { Link } from 'react-router-dom'
 import React from 'react';
 import SearchResults from '../../Components/SearchResults/SearchResults' // 按你文件实际路径
 
-import { getProductsByKeyword } from '../../services/Products/ProductsActions';  // 新增的 action
+import { baseUrl } from '../../utils/baseUrl'
 
 const Header = ({ setSearchResults, searchResults }) => {
   const location = useLocation();
@@ -40,7 +40,7 @@ const Header = ({ setSearchResults, searchResults }) => {
   const debouncedDispatch = debounce(async (value) => {
     if (value) {
       try {
-        const response = await fetch(`http://localhost:5000/api/product/search?query=${value}`);
+        const response = await fetch(`${baseUrl}/product/search?query=${encodeURIComponent(value)}`);
         const data = await response.json();
         setSearchResults(data.data);  // Pass search results to parent
       } catch (err) {
@@ -137,15 +137,14 @@ const Header = ({ setSearchResults, searchResults }) => {
               </div>
               {SearchDiv && searchResults && (
                 <div className='searchField md:w-[40vw] w-[90vw]'>
-                  <p style={{ padding: '10px', color: 'red' }}>当前结果数量：{searchResults.length}</p> {/* 🔍 添加这一行 */}
                   {searchResults.slice(0, 10).map((item) => (
                     <p
                       key={item._id}
-                      onClick={() => navigate(`/product/${item._id}`)}
+                      onClick={() => navigate(`/productdetail/${item._id}`)}
                       className='searchValue'
                     >
                       <RiSearchLine size={14} color='grey' />
-                      &nbsp;&nbsp;{item.price}
+                      &nbsp;&nbsp;{item.title}
                     </p>
                   ))}
                 </div>
