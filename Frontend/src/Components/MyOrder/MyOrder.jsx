@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import './MyOrder.css'
 import { useDispatch, useSelector } from 'react-redux'
 import { getOrder } from '../../services/Order/OrderAction'
-import { FaIndianRupeeSign } from 'react-icons/fa6'
+import { formatPrice, discountedUnitPrice } from '../../utils/price'
 import { useNavigate } from 'react-router-dom'
 import ReactStars from 'react-rating-stars-component'
 import { userDetail } from '../../services/Authentication/authAction'
@@ -98,11 +98,7 @@ function MyOrder() {
                     )
                   )}
                   <p className='orderPrice'>
-                    <FaIndianRupeeSign size={14} />
-                    {Math.floor(
-                      product.product.price * product.count -
-                        (product.product.price * product.count * product.product.discount) / 100
-                    )}
+                    {formatPrice(discountedUnitPrice(product.product) * product.count)}
                   </p>
                 </div>
 

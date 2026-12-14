@@ -221,3 +221,65 @@
     font-size: 12px;
   }
 }
+
+/* 移动端菜单按钮（覆盖全局 button 样式） */
+.navBar .menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-left: 4px;
+  padding: 0;
+  background-color: transparent;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.navBar .menu-toggle:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.navBar .menu-toggle:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+@media (min-width: 960px) {
+  .navBar .menu-toggle {
+    display: none;
+  }
+}
+
+/* 小屏手机：保证 logo 和图标在同一行 */
+@media (max-width: 400px) {
+  .box1 {
+    gap: 6px;
+  }
+  .logo {
+    height: 36px;
+  }
+  .name b {
+    font-size: 22px !important;
+  }
+  .header-icon-group {
+    min-width: 32px;
+    margin-left: 0;
+  }
+  /* 文字标签只在悬停时出现，触屏上无用，隐藏以节省宽度 */
+  .icon-text {
+    display: none;
+  }
+  .icon {
+    width: 22px;
+    height: 22px;
+  }
+  .navBar .menu-toggle {
+    width: 36px;
+    height: 36px;
+    margin-left: 0;
+  }
+}
