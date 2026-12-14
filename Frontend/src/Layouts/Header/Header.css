@@ -33,7 +33,7 @@
   justify-content: center;
   align-items: center;
   width: 100%;
-  margin-left: 40%;
+  margin: 0 auto;
   position: relative;
   max-width: 600px;
   background-color: white;
@@ -199,6 +199,19 @@
   .searchBox {
     max-width: 100%;
     padding: 4px 12px;
+  }
+  .searchField {
+    max-width: 100%;
+  }
+  .logo {
+    height: 48px;
+  }
+  .name b {
+    font-size: 28px !important;
+  }
+  .header-icon-group {
+    min-width: 40px;
+    margin-left: 4px;
   }
   .icon {
     width: 24px;
