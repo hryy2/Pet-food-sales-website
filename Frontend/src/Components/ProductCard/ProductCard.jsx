@@ -1,6 +1,6 @@
 import './ProductCard.css'
 import ReactStars from 'react-rating-stars-component'
-import { FaIndianRupeeSign } from 'react-icons/fa6'
+import { formatPrice, discountedUnitPrice } from '../../utils/price'
 import { useNavigate } from 'react-router-dom'
 
 const ProductCard = ({ data }) => {
@@ -25,7 +25,7 @@ const ProductCard = ({ data }) => {
   // 安全处理价格和折扣
   const price = typeof data?.price === 'number' ? data.price : 0
   const discount = typeof data?.discount === 'number' ? data.discount : 0
-  const discountedPrice = Math.floor(price - (price * discount) / 100)
+  const discountedPrice = discountedUnitPrice({ price, discount })
 
   return (
     <div
@@ -52,10 +52,9 @@ const ProductCard = ({ data }) => {
 
           <div className='flex items-center mt-1'>
             <p className='productCardPrice'>
-              <FaIndianRupeeSign size={12} />
-              <span>{discountedPrice}</span>
+              <span>{formatPrice(discountedPrice)}</span>
             </p>
-            <p className='productCardBeforePrice'>{price}</p>
+            <p className='productCardBeforePrice'>{formatPrice(price)}</p>
             <p className='productCardDiscount'>{discount}% off</p>
           </div>
         </div>

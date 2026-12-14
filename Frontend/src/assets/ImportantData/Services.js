@@ -7,7 +7,7 @@ export const services = [
   {
     icon: <LiaShippingFastSolid />,
     services1: 'Free Shipping',
-    services2: 'From all order above ₹500',
+    services2: 'From all order above NZ$500.00',
   },
   { icon: <CiGift />, services1: 'Daily Surprise Offers', services2: 'Save upto 25% off' },
   { icon: <BiSupport />, services1: 'Support 24/7', services2: 'Shop with an expert' },
