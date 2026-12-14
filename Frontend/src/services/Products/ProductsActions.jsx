@@ -41,7 +41,7 @@ export const resetProductState = () => ({
 
 
 export const getProduct = (filter) => async (dispatch) => {
-  const filterParam = filter ? `?${filter}&limit=8` : '?sort=null?page=1&limit=8'
+  const filterParam = filter ? `?${filter}&limit=8` : '?sort=null&page=1&limit=8'
   dispatch(getProductRqst())
   try {
     const response = await axios.get(`${baseUrl}/product${filterParam}`, Config())
