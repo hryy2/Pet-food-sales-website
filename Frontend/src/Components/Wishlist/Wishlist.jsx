@@ -1,4 +1,3 @@
-import Layout from '../../Layouts/Layout/Layout'
 import './Wishlist.css'
 import ProductCard from '../../Components/ProductCard/ProductCard'
 import { useEffect } from 'react'
@@ -7,10 +6,11 @@ import { getWishlist } from '../../services/Wishlist/WishlistAction'
 import ClipLoader from 'react-spinners/ClipLoader'
 import Button from '../Button/Button'
 import Cookies from 'js-cookie'
+import { TOKEN_COOKIE } from '../../utils/AxiosConfig'
 const Wishlist = () => {
   const dispatch = useDispatch()
   useEffect(() => {
-    if (Cookies.get('token')) {
+    if (Cookies.get(TOKEN_COOKIE)) {
       dispatch(getWishlist())
     }
   }, [])
@@ -34,7 +34,7 @@ const Wishlist = () => {
               </div>
             )}
             {Wishlist.wishlist.map((item) => (
-              <ProductCard data={item} />
+              <ProductCard key={item._id} data={item} />
             ))}
           </div>
         ) : (
@@ -46,7 +46,7 @@ const Wishlist = () => {
             />
             <p className='emptyText'>Your wishlist is empty</p>
             <div className='flex justify-center'>
-              {Cookies.get('LovepetUserToken') ? (
+              {Cookies.get(TOKEN_COOKIE) ? (
                 <Button navigation={'/store'} title={'Visit Store'} />
               ) : (
                 <Button navigation={'/login'} title={'Login'} />

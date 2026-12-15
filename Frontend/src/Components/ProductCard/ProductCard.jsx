@@ -13,8 +13,8 @@ const ProductCard = ({ data }) => {
       : 'https://res.cloudinary.com/dytlgwywf/image/upload/v1709644422/tlbnraoyd03bekjtyuzk.jpg'
 
   // 安全处理品牌和标题，避免空字符串或 undefined 报错
-  const brand = data?.brand || '品牌未知'
-  const title = data?.title || '产品名称'
+  const brand = data?.brand || 'Unknown brand'
+  const title = data?.title || 'Untitled product'
 
   // 安全处理评分，保证为 0~5 之间
   const rating =
@@ -35,7 +35,7 @@ const ProductCard = ({ data }) => {
       <div className='ProductCards'>
         <div className='productCardImgContainer'>
           {/* <p className={`cardTags ${data?.tags}`}>{data?.tags}</p> */}
-          <img src={imageUrl} alt='product' className='productCardImg' />
+          <img src={imageUrl} alt={title} className='productCardImg' />
         </div>
 
         <div className='productCardContent'>
