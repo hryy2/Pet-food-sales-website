@@ -61,6 +61,60 @@ describe("products", () => {
     expect(update.body.price).toBe(25);
   });
 
+  test("the product list filters by exact category", async () => {
+    await createProduct({ title: "Beef Kibble", category: "Dog Food" });
+    await createProduct({ title: "Tuna Bites", category: "Cat Food" });
+    await createProduct({ title: "Rope Toy", category: "Dog Toy" });
+    await createProduct({ title: "Giant Dog Food", category: "Dog Food (Large)" });
+
+    const res = await api().get("/api/product").query({ category: "Dog Food" });
+    expect(res.status).toBe(200);
+    expect(res.body.data.product.map((p) => p.title)).toEqual(["Beef Kibble"]);
+    expect(res.body.data.totalPages).toBe(1);
+
+    // Exact, case-sensitive match: no substring, prefix or regex matching.
+    for (const category of ["Dog", "dog food", "Dog.*", "^Dog"]) {
+      const r = await api().get("/api/product").query({ category });
+      expect(r.status).toBe(200);
+      expect(r.body.data.product).toEqual([]);
+    }
+
+    // Combines with the other filters.
+    const combined = await api().get("/api/product").query({ category: "Dog Food", "price[lte]": 10 });
+    expect(combined.body.data.product).toEqual([]);
+
+    // An empty category means no filter.
+    const all = await api().get("/api/product").query({ category: "" });
+    expect(all.body.data.product).toHaveLength(4);
+  });
+
+  test("the price, rating and discount filters apply", async () => {
+    await createProduct({ title: "Cheap", price: 10, discount: 0, totalRatings: 3 });
+    await createProduct({ title: "Mid", price: 30, discount: 20, totalRatings: 4 });
+    await createProduct({ title: "Dear", price: 80, discount: 5, totalRatings: 5 });
+    const titles = async (qs) => {
+      const res = await api().get(`/api/product?${qs}&sort=price`);
+      expect(res.status).toBe(200);
+      return res.body.data.product.map((p) => p.title);
+    };
+    expect(await titles("price[gte]=20&price[lte]=50")).toEqual(["Mid"]);
+    expect(await titles("price[lte]=30")).toEqual(["Cheap", "Mid"]);
+    expect(await titles("totalRatings[gte]=4")).toEqual(["Mid", "Dear"]);
+    expect(await titles("discount[gte]=10")).toEqual(["Mid"]);
+    // A repeated parameter still applies (the store page used to send it twice).
+    expect(await titles("totalRatings[gte]=4&totalRatings[gte]=4")).toEqual(["Mid", "Dear"]);
+    // Operators other than the supported ones are ignored, not passed to MongoDB.
+    expect(await titles("price[$where]=1")).toEqual(["Cheap", "Mid", "Dear"]);
+  });
+
+  test("the category filter rejects query-string operators", async () => {
+    await createProduct({ title: "Beef Kibble", category: "Dog Food" });
+    for (const qs of ["category[$ne]=x", "category[$regex]=.*", "category=a&category=b"]) {
+      const res = await api().get(`/api/product?${qs}`);
+      expect(res.status).toBe(400);
+    }
+  });
+
   test("getProductById returns 400 for a bad id and 404 for an unknown id", async () => {
     expect((await api().get("/api/product/id/bad")).status).toBe(400);
     expect((await api().get("/api/product/id/507f1f77bcf86cd799439011")).status).toBe(404);
