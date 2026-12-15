@@ -326,3 +326,21 @@ font-weight: 500;
     background-color: var(--lightGrey);
     cursor: not-allowed;
   }
+/* 分类标签上的清除按钮（覆盖全局 button 样式） */
+.store .category-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  background-color: transparent;
+  color: #374151;
+  cursor: pointer;
+}
+
+.store .category-clear:hover {
+  background-color: #e5e7eb;
+}
