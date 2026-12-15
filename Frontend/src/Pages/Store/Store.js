@@ -23,6 +23,8 @@ const Store = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const queryParams = new URLSearchParams(location.search)
+  // 首页分类按钮跳过来时带 ?category=Dog Food，切换其他筛选时要保留
+  const category = queryParams.get('category') || ''
   // this is used for store differecnt value
   const [showFilter, setShowFilter] = useState(false)
   const [isColorDropdownOpen, setIsColorDropdownOpen] = useState(false)
@@ -97,8 +99,12 @@ const Store = () => {
     discounts: newDiscount = checkedDiscount,
     fromPrice: newFromPrice = fromPrice,
     toPrice: newToPrice = toPrice,
+    category: newCategory = category,
   }) => {
     const queryParams = new URLSearchParams()
+    if (newCategory) {
+      queryParams.append('category', newCategory)
+    }
     colors.forEach((color) => queryParams.append('color', color))
 
     if (newRatings) {
@@ -186,6 +192,24 @@ const handleRatingChange = (value) => {
           } p-2 store`}
       >
         <section className='productSectionStore w-[100%]'>
+          {/* 当前分类 */}
+          {category && (
+            <div className='flex items-center gap-2 px-2 md:px-6 pt-4'>
+              <span className='text-sm text-gray-600'>Category:</span>
+              <span className='inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-sm font-medium text-gray-800'>
+                {category}
+                <button
+                  type='button'
+                  aria-label={`Clear category ${category}`}
+                  onClick={() => updateURL({ category: '', pages: 1 })}
+                  className='category-clear'
+                >
+                  <AiOutlineClose size={12} />
+                </button>
+              </span>
+            </div>
+          )}
+
           {/* 筛选 + 排序 */}
           <div className='flex md:flex-row flex-col md:items-center justify-between gap-4 px-2 md:px-6 py-4'>
             {/* Customer Ratings */}
