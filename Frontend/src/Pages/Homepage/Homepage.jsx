@@ -98,22 +98,20 @@ const Homepage = ({ searchResults }) => {
         </div>
       </div>
 
-      {/* 搜索结果区域 */}
-      <div className="py-10 px-4 max-w-[1440px] mx-auto">
-        <h2 className="text-2xl font-bold mb-4 text-gray-800">Search Result</h2>
-        {searchResults.length > 0 ? (
+      {/* 搜索结果区域：只在有搜索结果时显示 */}
+      {searchResults?.length > 0 && (
+        <div className="py-10 px-4 max-w-[1440px] mx-auto">
+          <h2 className="text-2xl font-bold mb-4 text-gray-800">Search Result</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {searchResults.map((product) => (
               <ProductCard key={product._id} data={product} />
             ))}
           </div>
-        ) : (
-          <p className="text-gray-500">No relevant products were found.</p>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* 产品区 - Top Deals */}
-      {product.data && (
+      {product?.data?.product && (
         <section className="py-10 px-4 bg-[#f9f9f9]">
           <div className="max-w-[1440px] mx-auto">
             <h2 className="text-2xl font-bold mb-6 text-gray-800 text-center md:text-left">Top Deals</h2>
@@ -134,7 +132,7 @@ const Homepage = ({ searchResults }) => {
             >
               {product.data.product.map(
                 (item) =>
-                  item.tags.length > 0 && (
+                  item.tags?.length > 0 && (
                     <SwiperSlide key={item._id}>
                       <ProductCard data={item} />
                     </SwiperSlide>

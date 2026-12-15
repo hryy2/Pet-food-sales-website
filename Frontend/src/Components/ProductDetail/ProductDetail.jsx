@@ -16,30 +16,10 @@ import { addToCartProduct, getCart } from '../../services/Cart/CartAction.jsx'
 const ProductDetail = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
-  const [swiperRef, setSwiperRef] = useState(null)
   const [detailLoading, setDetailLoading] = useState(true)
 
   // 获取 URL 中的商品 ID
   const { id: getProductId } = useParams()
-
-  useEffect(() => {
-    if (!getProductId) {
-      console.error('Product ID is undefined');
-      return;
-    }
-
-    const fetchData = async () => {
-      await dispatch(resetProductState())
-      await dispatch(getProductById(getProductId))
-      await dispatch(userDetail())
-      setDetailLoading(false)
-    };
-    fetchData()
-  }, [getProductId, dispatch])
-
-  const product = useSelector((state) => state.product)
-  const user = useSelector((state) => state.auth.userInformation)
-  const { aProduct } = product
 
   const [addToCartProductDetail, setAddToCartProductDetail] = useState({
     productId: getProductId,
@@ -50,6 +30,37 @@ const ProductDetail = () => {
 
   const [productImg, setProductImg] = useState()
 
+  useEffect(() => {
+    if (!getProductId) {
+      console.error('Product ID is undefined');
+      return;
+    }
+
+    // 从一个商品跳到另一个商品时组件不会重新挂载，要把上一个商品的选择清掉
+    setDetailLoading(true)
+    setProductImg(undefined)
+    setAddToCartProductDetail({ productId: getProductId, quantity: 1, color: '', size: '' })
+
+    const fetchData = async () => {
+      await dispatch(resetProductState())
+      await dispatch(getProductById(getProductId))
+      // 未登录时不请求用户信息（只会得到 401）
+      if (Cookies.get('LovepetUserToken')) {
+        await dispatch(userDetail())
+      }
+      setDetailLoading(false)
+    };
+    fetchData()
+  }, [getProductId, dispatch])
+
+  const product = useSelector((state) => state.product)
+  const user = useSelector((state) => state.auth.userInformation)
+  const { aProduct } = product
+  // 商品不存在或请求失败时 aProduct 可能是空的，或者还是上一个商品
+  const productFound = Boolean(aProduct?._id) && aProduct._id === getProductId
+  const inWishlist = Boolean(user?.wishlist?.some((item) => (item?._id || item) === getProductId))
+
+
   // 添加至 Wishlist 的逻辑
   const addInWishlist = async (id) => {
     if (!Cookies.get('LovepetUserToken')) {
@@ -57,9 +68,13 @@ const ProductDetail = () => {
       navigate('/login')
     } else {
       try {
-        await dispatch(addProductInWishlist(id))
+        const error = await dispatch(addProductInWishlist(id))
+        if (error) {
+          toast.error(error.message || 'Could not update your wishlist')
+          return
+        }
         await dispatch(userDetail())
-        if (user && user.wishlist.find((item) => item == getProductId)) {
+        if (inWishlist) {
           toast.success('Removed from your wishlist')
         } else {
           toast.success('Added to your wishlist')
@@ -94,6 +109,11 @@ const ProductDetail = () => {
       {detailLoading ? (
         <div className='loader'>
           <ClipLoader color={'#52ab98'} loading={detailLoading} size={25} />
+        </div>
+      ) : !productFound ? (
+        <div className='flex flex-col items-center justify-center min-h-[50vh] gap-4'>
+          <p className='text-lg font-medium'>Sorry, this product could not be found.</p>
+          <Button widthButton={'200px'} title={'Back to Store'} navigation={'/store'} />
         </div>
       ) : (
         <section className='product-detail-container'>
@@ -134,7 +154,7 @@ const ProductDetail = () => {
             <div className='product-detail-left'>
               <div className='product-main-image'>
                 <div onClick={() => addInWishlist(aProduct?._id)} className='wishlist-icon'>
-                  {user && user.wishlist.find((item) => item == getProductId) ? (
+                  {inWishlist ? (
                     <FaHeart color='#FF6008' size={20} />
                   ) : (
                     <FaRegHeart size={20} />
@@ -212,7 +232,7 @@ const ProductDetail = () => {
                   <Button widthButton={'200px'} title={'Add to Cart'} />
                 </div>
                 <div onClick={() => addInWishlist(aProduct?._id)}>
-                  <Button widthButton={'200px'} title={'Add to Wishlist'} />
+                  <Button widthButton={'200px'} title={inWishlist ? 'Remove from Wishlist' : 'Add to Wishlist'} />
                 </div>
               </div>
             </div>
