@@ -59,21 +59,36 @@ const deleteProduct = asyncHandler(async (req, res) => {
 
 const getAllProduct = asyncHandler(async (req, res) => {
   const queryObj = {};
-  const num = (key) => {
-    const value = parseFloat(req.query[key]);
+  // Express's query parser turns price[lte]=10 into { price: { lte: "10" } },
+  // so read the nested form (the flat "price[lte]" key never exists).
+  const num = (field, op) => {
+    const group = req.query[field];
+    let raw = group && typeof group === "object" && !Array.isArray(group) ? group[op] : undefined;
+    // A repeated parameter (totalRatings[gte]=4&totalRatings[gte]=4) arrives as an array.
+    if (Array.isArray(raw)) raw = raw[0];
+    const value = typeof raw === "string" ? parseFloat(raw) : NaN;
     return Number.isFinite(value) ? value : undefined;
   };
 
-  if (num("totalRatings[gte]") !== undefined) {
-    queryObj.totalRatings = { $gte: num("totalRatings[gte]") };
+  if (num("totalRatings", "gte") !== undefined) {
+    queryObj.totalRatings = { $gte: num("totalRatings", "gte") };
   }
-  if (num("discount[gte]") !== undefined) {
-    queryObj.discount = { $gte: num("discount[gte]") };
+  if (num("discount", "gte") !== undefined) {
+    queryObj.discount = { $gte: num("discount", "gte") };
   }
-  if (num("price[gte]") !== undefined || num("price[lte]") !== undefined) {
+  if (num("price", "gte") !== undefined || num("price", "lte") !== undefined) {
     queryObj.price = {};
-    if (num("price[gte]") !== undefined) queryObj.price.$gte = num("price[gte]");
-    if (num("price[lte]") !== undefined) queryObj.price.$lte = num("price[lte]");
+    if (num("price", "gte") !== undefined) queryObj.price.$gte = num("price", "gte");
+    if (num("price", "lte") !== undefined) queryObj.price.$lte = num("price", "lte");
+  }
+  // Exact match on the category title. Only a plain string is accepted, so
+  // query-string objects such as category[$ne]=x cannot become operators.
+  if (req.query.category !== undefined) {
+    if (typeof req.query.category !== "string" || req.query.category.length > MAX_SEARCH_LENGTH) {
+      throw httpError(400, "category must be a single string");
+    }
+    const category = req.query.category.trim();
+    if (category) queryObj.category = category;
   }
   if (req.query.color) {
     const colors = (Array.isArray(req.query.color) ? req.query.color : [req.query.color]).map(String);
