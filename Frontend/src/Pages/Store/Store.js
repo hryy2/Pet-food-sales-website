@@ -104,14 +104,13 @@ const Store = () => {
     if (newRatings) {
       queryParams.append('totalRatings[gte]', newRatings)
     }
-    if (newRatings != null) {
-  queryParams.append('totalRatings[gte]', newRatings)
-}
 
     if (newDiscount) {
       queryParams.append('discount[gte]', newDiscount)
     }
-    queryParams.append('sort', sorts)
+    if (sorts) {
+      queryParams.append('sort', sorts)
+    }
     queryParams.append('page', pages)
     if (newFromPrice) {
       queryParams.append('price[gte]', newFromPrice)
@@ -125,9 +124,12 @@ const Store = () => {
 
   // Fetch more products when "Load More" is clicked
   // Handle load more logic
+  const pageProductCount = Product?.data?.product?.length || 0
+  const totalPages = Product?.data?.totalPages || 1
+  const hasNextPage = page < totalPages
   const loadMoreProducts = () => {
-    if (Product?.data?.product.length === 0 || Product?.data?.product.length < 8) {
-      return // Prevent page change if there are no products or products less than 8
+    if (!hasNextPage) {
+      return // 已经是最后一页
     }
     setPage(prevPage => prevPage + 1)
     updateURL({ pages: page + 1 })
@@ -178,7 +180,6 @@ const handleRatingChange = (value) => {
       updateURL({ discounts: e })
     }
   }
-  console.log(queryParams.toString())
   return (
     <>
       <div
@@ -210,7 +211,7 @@ const handleRatingChange = (value) => {
             <div className='flex items-center gap-6'>
               <p className='font-medium text-gray-800 dark:text-white'>Sort By:</p>
               <select
-                value={sortBasis}
+                value={sortBasis || ''}
                 className='border border-gray-300 rounded-md px-3 py-1 text-sm dark:bg-gray-800 dark:text-white'
                 onChange={(e) => handleCheckboxChange('sort', e.target.value)}
               >
@@ -225,14 +226,10 @@ const handleRatingChange = (value) => {
 
           {/* 显示产品数量 */}
           <div className='px-4 md:px-6 mb-2 text-sm text-gray-600 dark:text-gray-300'>
-            Showing {Product?.data?.product?.length != 0 ? (page - 1) * 8 + 1 : 0}-
-            {(Product?.data?.product.length != 0 ? (page - 1) * 8 : 0) +
-              Product?.data?.product.length}{' '}
-            of{' '}
-            {(Product?.data?.totalPages - 1) * 8 + Product?.data?.product.length > 8
-              ? (Product?.data?.totalPages - 1) * 8 + Product?.data?.product.length
-              : Product?.data?.product.length}{' '}
-            results{' '}
+            {/* 后端只返回总页数，没有总条数，所以显示页码而不是猜总数 */}
+            {pageProductCount > 0
+              ? `Showing ${(page - 1) * 8 + 1}-${(page - 1) * 8 + pageProductCount} · Page ${page} of ${totalPages}`
+              : 'Showing 0 results'}
           </div>
 
           {/* 产品列表区域 */}
@@ -264,7 +261,7 @@ const handleRatingChange = (value) => {
                 <button
                   onClick={loadMoreProducts}
                   className='loadMoreButton'
-                  disabled={loading || Product?.data?.product.length === 0}
+                  disabled={loading || !hasNextPage}
                 >
                   {loading ? 'Loading...' : 'Load More'}
                 </button>

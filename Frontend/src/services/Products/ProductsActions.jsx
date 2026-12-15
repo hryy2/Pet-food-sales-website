@@ -45,7 +45,6 @@ export const getProduct = (filter) => async (dispatch) => {
   dispatch(getProductRqst())
   try {
     const response = await axios.get(`${baseUrl}/product${filterParam}`, Config())
-    console.log(response)
     if (response) {
       await dispatch(getProductSuccess(response.data))
       setTimeout(() => {
@@ -86,7 +85,7 @@ export const getProductsByKeyword = (keyword) => async (dispatch) => {
 
   try {
     // 这里的 API 路径需要根据你实际的后端接口来调整
-    const response = await axios.get(`${baseUrl}/product/search?query=${keyword}`, Config());
+    const response = await axios.get(`${baseUrl}/product/search?query=${encodeURIComponent(keyword)}`, Config());
 
     if (response) {
       await dispatch(getProductSuccess(response.data));  // 请求成功，保存数据

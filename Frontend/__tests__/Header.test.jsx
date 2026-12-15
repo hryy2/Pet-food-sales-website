@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Header from '../src/Layouts/Header/Header.jsx'
 import { BrowserRouter } from 'react-router-dom'
@@ -7,11 +7,11 @@ import store from '../src/store/Store'
 import React from 'react'
 import '@testing-library/jest-dom'
 
-const renderHeader = () =>
+const renderHeader = (setSearchResults = jest.fn()) =>
   render(
     <Provider store={store}>
       <BrowserRouter>
-        <Header searchResults={[]} setSearchResults={jest.fn()} />
+        <Header searchResults={[]} setSearchResults={setSearchResults} />
       </BrowserRouter>
     </Provider>
   )
@@ -47,5 +47,26 @@ describe('Header component', () => {
     userEvent.click(within(menu).getByRole('link', { name: 'Store' }))
     expect(screen.getByRole('button', { name: /open menu/i })).toHaveAttribute('aria-expanded', 'false')
     expect(menu).toHaveClass('invisible')
+  })
+
+  it('passes an empty array when the search finds nothing (404)', async () => {
+    const originalFetch = global.fetch
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 404,
+      json: async () => ({ message: 'No products found' }),
+    })
+    const setSearchResults = jest.fn()
+    try {
+      renderHeader(setSearchResults)
+      userEvent.type(screen.getByPlaceholderText(/Search for products/i), 'zzz')
+      await waitFor(() => expect(global.fetch).toHaveBeenCalled())
+      await waitFor(() => expect(setSearchResults).toHaveBeenLastCalledWith([]))
+      // 每次输入只发一次请求（以前 onChange 和 effect 各发一次）
+      expect(global.fetch).toHaveBeenCalledTimes(1)
+      expect(setSearchResults).not.toHaveBeenCalledWith(undefined)
+    } finally {
+      global.fetch = originalFetch
+    }
   })
 })

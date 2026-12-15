@@ -7,7 +7,7 @@ import { useState, useEffect, useRef } from 'react'
 import { RiSearchLine, RiMenuLine, RiCloseLine } from 'react-icons/ri'
 import { pages } from '../../assets/ImportantData/pagesNameAndPath'
 import { useDispatch, useSelector } from 'react-redux'
-import { getAllCategory, getCategory } from '../../services/Category/CategoryActions'
+import { getAllCategory } from '../../services/Category/CategoryActions'
 import { getCart } from '../../services/Cart/CartAction'
 import debounce from 'lodash.debounce'
 import Cookies from 'js-cookie'
@@ -36,9 +36,11 @@ const Header = ({ setSearchResults, searchResults }) => {
       try {
         const response = await fetch(`${baseUrl}/product/search?query=${encodeURIComponent(value)}`);
         const data = await response.json();
-        setSearchResults(data.data);  // Pass search results to parent
+        // 没有匹配时后端返回 404 和 { message }，这里统一传数组
+        setSearchResults(response.ok && Array.isArray(data.data) ? data.data : []);
       } catch (err) {
         console.error('Error fetching search results:', err);
+        setSearchResults([]);
       }
     }
   }, 200);
@@ -107,10 +109,7 @@ const Header = ({ setSearchResults, searchResults }) => {
                 <input
                   type="text"
                   value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    debouncedDispatch(e.target.value);
-                  }}
+                  onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search for products..."
                   className="w-full px-4 py-2 rounded-full focus:outline-none"
                 />

@@ -7,7 +7,7 @@ import { MdDelete } from 'react-icons/md'
 import { IoMdHeart } from 'react-icons/io'
 import Button from '../Button/Button'
 import { useNavigate } from 'react-router-dom'
-import { useDispatch, useSelector } from 'react-redux'
+import { useDispatch, useSelector, useStore } from 'react-redux'
 import { addToCartProduct, deleteProductFromCart, getCart } from '../../services/Cart/CartAction'
 import { toast } from 'react-toastify'
 import ClipLoader from 'react-spinners/ClipLoader'
@@ -18,17 +18,15 @@ import Cookies from 'js-cookie'
 const AddToCart = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
+  const store = useStore()
 
   useEffect(() => {
     if (Cookies.get('LovepetUserToken')) {
       dispatch(getCart())
-      dispatch(getWishlist())
     }
   }, [])
 
   const cart = useSelector((state) => state.cart)
-  const wishlist = useSelector((state) => state.wishlist)
-  const { Wishlist } = wishlist
   const { Cart, loading } = cart
 
   const increaseDecreaseQuantity = async (value, product) => {
@@ -44,20 +42,37 @@ const AddToCart = () => {
   }
 
   const deleteProduct = async (id) => {
-    await dispatch(deleteProductFromCart(id))
+    const error = await dispatch(deleteProductFromCart(id))
     await dispatch(getCart())
+    if (error) {
+      toast.error(error.message || 'Could not remove the item')
+      return
+    }
     toast.success('Removed from cart')
   }
 
-  const addToWishList = async (id) => {
-    const isAlreadyInWishlist = Wishlist.wishlist.some((item) => item._id === id)
-    if (isAlreadyInWishlist) {
-      toast.success('Already in your wishlist')
-    } else {
-      await dispatch(addProductInWishlist(id))
-      toast.success('Added to your wishlist')
-      await dispatch(getWishlist())
+  // “移到收藏”：加入收藏后从购物车删掉这一行
+  const moveToWishlist = async (item) => {
+    const productId = item.productId._id
+    // 先拿最新的收藏列表再判断：页面上的列表可能还没加载完
+    await dispatch(getWishlist())
+    const latest = store.getState().wishlist.Wishlist?.wishlist || []
+    const isAlreadyInWishlist = latest.some((p) => (p?._id || p) === productId)
+    if (!isAlreadyInWishlist) {
+      // 后端这个接口是“切换”，已在收藏里时不能再调，否则会被移出收藏
+      const error = await dispatch(addProductInWishlist(productId))
+      if (error) {
+        toast.error(error.message || 'Could not add to your wishlist')
+        return
+      }
     }
+    const error = await dispatch(deleteProductFromCart(item._id))
+    await Promise.all([dispatch(getCart()), dispatch(getWishlist())])
+    if (error) {
+      toast.error(error.message || 'Added to your wishlist, but could not remove it from the cart')
+      return
+    }
+    toast.success('Moved to your wishlist')
   }
 
   return (
@@ -131,7 +146,7 @@ const AddToCart = () => {
                       </button>
                     </div>
                     <div className="flex gap-4 mt-2 md:mt-0 text-sm text-gray-700">
-                      <button onClick={() => addToWishList(item.productId._id)} className="flex items-center gap-1 text-green-600 hover:underline">
+                      <button onClick={() => moveToWishlist(item)} className="flex items-center gap-1 text-green-600 hover:underline">
                         <IoMdHeart /> Move to Wishlist
                       </button>
                       <button onClick={() => deleteProduct(item._id)} className="flex items-center gap-1 text-red-600 hover:underline">

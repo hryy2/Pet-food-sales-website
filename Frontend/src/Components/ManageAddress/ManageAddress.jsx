@@ -8,6 +8,18 @@ import ClipLoader from 'react-spinners/ClipLoader'
 import { RiDeleteBin6Line } from 'react-icons/ri'
 import { addAddress, deleteAddress } from '../../services/Manage-Address/Manage-AddressAction'
 import { userDetail } from '../../services/Authentication/authAction'
+const emptyAddress = {
+  name: '',
+  mobile: '',
+  alternateMobile: '',
+  pincode: '',
+  locality: '',
+  address: '',
+  city: '',
+  state: '',
+  landmark: '',
+}
+
 function ManageAddress() {
   const dispatch = useDispatch()
   useEffect(() => {
@@ -15,17 +27,7 @@ function ManageAddress() {
   }, [])
   const user = useSelector((state) => state.auth)
   const { loading: userDetailLoading, userInformation } = user
-  const [newAddress, setNewAddress] = useState({
-    name: '',
-    mobile: '',
-    alternateMobile: '',
-    pincode: '',
-    locality: '',
-    address: '',
-    city: '',
-    state: '',
-    landmark: '',
-  })
+  const [newAddress, setNewAddress] = useState(emptyAddress)
   const address = useSelector((state) => state.Address)
   const { loading, isSuccess } = address
   const [openAddAddress, setOpenAddAddress] = useState(false)
@@ -43,10 +45,15 @@ function ManageAddress() {
     ) {
       toast.error('Required all field')
     } else {
-      await dispatch(addAddress(newAddress))
+      const error = await dispatch(addAddress(newAddress))
+      if (error) {
+        toast.error(error.response?.data?.message || 'Could not save the address')
+        return
+      }
       toast.success('Address saved successfully')
       dispatch(userDetail())
       setOpenAddAddress(false)
+      setNewAddress(emptyAddress)
     }
   }
   const handleChange = (e, fieldName) => {
@@ -56,8 +63,12 @@ function ManageAddress() {
     }))
   }
   const dltAddress = async (id) => {
-    await dispatch(deleteAddress(id))
+    const error = await dispatch(deleteAddress(id))
     dispatch(userDetail())
+    if (error) {
+      toast.error(error.response?.data?.message || 'Could not delete the address')
+      return
+    }
     toast.success('Deleted successfully')
   }
   return (
