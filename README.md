@@ -29,10 +29,12 @@ Backend/
   middlewares/      authMiddleware (authMiddleware + isAdmin), error handler, uploads, rate limit
   models/           Mongoose schemas
   routes/           /api/user, /api/product, /api/productCategory, /api/brand, /api/enquiry
+  scripts/          seed.js (demo data), generate-product-images.js, migrations
   tests/            API tests against an in-memory MongoDB
 Frontend/
   src/services/     Redux actions/reducers per feature
   src/Components/   Pages and UI components
+  public/images/products/  Generated packaging images for the demo products
 ```
 
 ## Getting Started
@@ -79,11 +81,105 @@ Frontend (`Frontend/.env.example`):
 
 ### Creating an admin
 
-Registration always creates a normal `user`, and the admin endpoints (product, brand and category management, enquiries, users, all orders, order status) require `role: "admin"`. Promote an account directly in MongoDB:
+Registration always creates a normal `user`, and the admin endpoints (product, brand and category management, enquiries, users, all orders, order status) require `role: "admin"`. Register the account first, then either run the seed script with `ADMIN_EMAIL` (see below) or promote it directly in MongoDB:
 
 ```js
 db.users.updateOne({ email: "you@example.com" }, { $set: { role: "admin" } })
 ```
+
+## Demo data
+
+`Backend/scripts/seed.js` fills the database with a demo catalogue:
+
+- the categories **Dog Food, Cat Food, Dog Toy, Cat Toy** (the same names as the homepage category buttons, which link to `/store?category=<name>`);
+- five made-up brands (Barkwell, Purrfield, Snoutsy, Tuftly, Mewdle);
+- 24 made-up products, six per category, priced in NZ$, some discounted, with sizes, colours and stock.
+
+Product images are generated packaging illustrations (no real product photos) in `Frontend/public/images/products/`; products reference them as `/images/products/<name>.webp`, so they are served by the frontend. To regenerate them after changing `scripts/seed-data.js`, run `node scripts/generate-product-images.js` in `Backend/`.
+
+How the script behaves:
+
+- It reads `MONGO_URI` from `Backend/.env` (an environment variable of the same name wins).
+- Without `--confirm` it only prints the database host and name it would write to, and writes nothing. **Check the host before confirming**, especially if `.env` points at Atlas.
+- Records are matched by title: running it again updates the demo records instead of duplicating them, and other products are left alone.
+- With `ADMIN_EMAIL=you@example.com` it promotes that already registered account to admin (exit code 2 if no such user).
+
+```bash
+cd Backend
+npm run seed                          # dry run
+node scripts/seed.js --confirm        # write (same as: npm run seed -- --confirm)
+ADMIN_EMAIL=you@example.com node scripts/seed.js --confirm
+```
+
+### Windows: from clone to seeded store
+
+The steps below use **PowerShell**. Lines starting with `#` are comments.
+
+1. Install the tools (once):
+   - [Git for Windows](https://git-scm.com/download/win)
+   - [Node.js 20 LTS](https://nodejs.org/) (includes npm)
+   - A database: either [MongoDB Community Server](https://www.mongodb.com/try/download/community) installed as a Windows service (the default in the installer), or a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster.
+
+   Open a new PowerShell window afterwards and check: `node -v` and `git --version`.
+
+2. Clone the project:
+   ```powershell
+   git clone https://github.com/hryy2/Pet-food-sales-website.git
+   cd Pet-food-sales-website
+   ```
+
+3. Configure the backend:
+   ```powershell
+   cd Backend
+   Copy-Item .env.example .env
+   # Generate a JWT secret and copy the printed value:
+   node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+   notepad .env
+   ```
+   In Notepad set at least:
+   - `MONGO_URI=mongodb://127.0.0.1:27017/lovepet` for a local MongoDB, or your Atlas string, e.g. `mongodb+srv://user:password@cluster0.xxxxx.mongodb.net/lovepet`
+   - `JWT_SECRET=` the value you just generated
+
+   Save and close Notepad.
+
+4. Install the backend packages:
+   ```powershell
+   npm install
+   ```
+   If PowerShell says *running scripts is disabled on this system*, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once (answer `Y`), or use `npm.cmd` instead of `npm`.
+
+5. Seed the demo data. First the dry run, and check the printed host and database name:
+   ```powershell
+   npm run seed
+   ```
+   Then write the data:
+   ```powershell
+   node scripts/seed.js --confirm
+   ```
+   It prints how many categories, brands and products were created. Running it again is safe and reports them as unchanged.
+
+6. Start the backend (keep this window open):
+   ```powershell
+   npm run dev
+   ```
+
+7. In a **second** PowerShell window, go to the folder you cloned into and start the frontend:
+   ```powershell
+   cd Pet-food-sales-website\Frontend
+   Copy-Item .env.example .env.local
+   npm install
+   npm start
+   ```
+   The store opens at http://localhost:3000. The homepage category buttons now lead to the matching products.
+
+8. Optional, make yourself an admin: sign up on the site first, then run the seed again with `ADMIN_EMAIL` from a third PowerShell window (the server can keep running):
+   ```powershell
+   cd Pet-food-sales-website\Backend
+   $env:ADMIN_EMAIL = "you@example.com"
+   node scripts/seed.js --confirm
+   Remove-Item Env:ADMIN_EMAIL
+   ```
+   In Command Prompt (cmd.exe) the same is `set ADMIN_EMAIL=you@example.com` followed by `node scripts\seed.js --confirm`. The new role applies from the next request.
 
 ## Testing
 
@@ -92,7 +188,7 @@ cd Backend && npm test     # downloads a MongoDB binary on first run (mongodb-me
 cd Frontend && npm test
 ```
 
-The backend suite covers authentication and authorization on every admin route, mass-assignment protection, the absence of password hashes in responses, the password-reset OTP flow, server-side order pricing with stock reservation and rollback, regex escaping, rating validation, error handling and CORS. CI runs both suites and the frontend production build on every push and pull request.
+The backend suite also covers the product list filters (category, price, rating, discount) and the seed script. It covers authentication and authorization on every admin route, mass-assignment protection, the absence of password hashes in responses, the password-reset OTP flow, server-side order pricing with stock reservation and rollback, regex escaping, rating validation, error handling and CORS. CI runs both suites and the frontend production build on every push and pull request.
 
 ## Security notes
 - Passwords are hashed with bcrypt and never returned by the API (`select: false` plus a `toJSON` transform).
