@@ -7,11 +7,11 @@ import store from '../src/store/Store'
 import React from 'react'
 import '@testing-library/jest-dom'
 
-const renderHeader = (setSearchResults = jest.fn()) =>
+const renderHeader = () =>
   render(
     <Provider store={store}>
       <BrowserRouter>
-        <Header searchResults={[]} setSearchResults={setSearchResults} />
+        <Header />
       </BrowserRouter>
     </Provider>
   )
@@ -49,24 +49,39 @@ describe('Header component', () => {
     expect(menu).toHaveClass('invisible')
   })
 
-  it('passes an empty array when the search finds nothing (404)', async () => {
+  describe('search', () => {
     const originalFetch = global.fetch
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: false,
-      status: 404,
-      json: async () => ({ message: 'No products found' }),
-    })
-    const setSearchResults = jest.fn()
-    try {
-      renderHeader(setSearchResults)
-      userEvent.type(screen.getByPlaceholderText(/Search for products/i), 'zzz')
-      await waitFor(() => expect(global.fetch).toHaveBeenCalled())
-      await waitFor(() => expect(setSearchResults).toHaveBeenLastCalledWith([]))
-      // 每次输入只发一次请求（以前 onChange 和 effect 各发一次）
-      expect(global.fetch).toHaveBeenCalledTimes(1)
-      expect(setSearchResults).not.toHaveBeenCalledWith(undefined)
-    } finally {
-      global.fetch = originalFetch
+    const answer = (status, body) => {
+      global.fetch = jest.fn().mockResolvedValue({ ok: status === 200, status, json: async () => body })
     }
+    afterEach(() => {
+      global.fetch = originalFetch
+      window.history.pushState({}, '', '/')
+    })
+
+    it('says so when nothing matches, after a single request', async () => {
+      answer(404, { message: 'No products found' })
+      renderHeader()
+      userEvent.type(screen.getByPlaceholderText(/Search for products/i), 'zzz')
+      expect(await screen.findByText(/No products found for/)).toBeInTheDocument()
+      expect(global.fetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('links suggestions to the product and clears the box after choosing one', async () => {
+      answer(200, { data: [{ _id: 'abc', title: 'Chicken Kibble' }] })
+      renderHeader()
+      const input = screen.getByPlaceholderText(/Search for products/i)
+      userEvent.type(input, 'chicken')
+      userEvent.click(await screen.findByRole('link', { name: 'Chicken Kibble' }))
+      expect(window.location.pathname).toBe('/productdetail/abc')
+      await waitFor(() => expect(input).toHaveValue(''))
+    })
+
+    it('opens the store results on Enter', () => {
+      answer(200, { data: [] })
+      renderHeader()
+      userEvent.type(screen.getByPlaceholderText(/Search for products/i), 'dog food{enter}')
+      expect(window.location.pathname + window.location.search).toBe('/store?search=dog%20food')
+    })
   })
 })
