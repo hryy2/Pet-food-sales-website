@@ -1,6 +1,7 @@
 import './ProductDetail.css'
 import { FaRegHeart, FaHeart } from 'react-icons/fa'
 import ReactStars from 'react-rating-stars-component'
+import { PLACEHOLDER_IMAGE, showPlaceholder } from '../../utils/productImage'
 import { formatPrice, discountedUnitPrice } from '../../utils/price'
 import { useEffect, useState } from 'react'
 import Button from '../Button/Button.jsx'
@@ -121,17 +122,22 @@ const ProductDetail = () => {
     <section className='product-detail-container'>
       <nav className='product-breadcrumb' aria-label='Breadcrumb'>
         <Link to='/store'>Store</Link>
-        <span aria-hidden='true'>/</span>
-        <Link to={`/store?category=${encodeURIComponent(product.category)}`}>{product.category}</Link>
+        {product.category && (
+          <>
+            <span aria-hidden='true'>/</span>
+            <Link to={`/store?category=${encodeURIComponent(product.category)}`}>{product.category}</Link>
+          </>
+        )}
       </nav>
 
       <div className='product-detail-content'>
         <div className='product-detail-left'>
           <div className='product-main-image'>
             <img
-              src={image || images[0]?.url || '/images/illustrations/product-placeholder.webp'}
+              src={image || images[0]?.url || PLACEHOLDER_IMAGE}
               alt={product.title}
               className='main-product-image'
+              onError={showPlaceholder}
             />
             <button
               type='button'
