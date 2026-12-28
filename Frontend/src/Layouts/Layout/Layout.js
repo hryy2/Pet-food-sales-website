@@ -1,10 +1,10 @@
 import Footer from '../Footer/Footer'
 import Header from '../Header/Header'
 import { Outlet } from 'react-router-dom'
-const Layout = ({ setSearchResults,searchResults, children }) => {
+const Layout = () => {
   return (
     <>
-      <Header searchResults={searchResults} setSearchResults={setSearchResults} />
+      <Header />
       <main className='min-h-[50vh]'>
         <Outlet />
       </main>
