@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import React from 'react'
 import '@testing-library/jest-dom'
@@ -39,5 +39,12 @@ describe('ProductCard', () => {
     expect(screen.getByText('NZ$18.00')).toBeInTheDocument()
     expect(screen.getByText('NZ$20.00')).toBeInTheDocument()
     expect(screen.getByText('10% off')).toBeInTheDocument()
+  })
+
+  it('replaces a picture that cannot be loaded', () => {
+    const { container } = renderCard({ images: [{ url: 'https://example.com/gone.jpg' }] })
+    const image = container.querySelector('img')
+    fireEvent.error(image)
+    expect(image).toHaveAttribute('src', '/images/illustrations/product-placeholder.webp')
   })
 })

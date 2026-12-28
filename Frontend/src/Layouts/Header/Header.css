@@ -273,6 +273,12 @@
 }
 
 @media (min-width: 960px) {
+  .navBar .box {
+    column-gap: 24px;
+  }
+  .navBar .box1 {
+    flex: none;
+  }
   .navBar .menu-toggle {
     display: none;
   }

@@ -1,10 +1,11 @@
 import './ProductCard.css'
 import ReactStars from 'react-rating-stars-component'
 import { formatPrice, discountedUnitPrice } from '../../utils/price'
+import { PLACEHOLDER_IMAGE, showPlaceholder } from '../../utils/productImage'
 import { Link } from 'react-router-dom'
 
 const ProductCard = ({ data }) => {
-  const imageUrl = data?.images?.[0]?.url || '/images/illustrations/product-placeholder.webp'
+  const imageUrl = data?.images?.[0]?.url || PLACEHOLDER_IMAGE
   const title = data?.title || 'Untitled product'
   const rating = Number(data?.totalRatings) || 0
   const discount = Number(data?.discount) || 0
@@ -12,7 +13,7 @@ const ProductCard = ({ data }) => {
   return (
     <Link className='productCard' to={`/productdetail/${data?._id}`}>
       <div className='productCardImgContainer'>
-        <img src={imageUrl} alt='' className='productCardImg' loading='lazy' />
+        <img src={imageUrl} alt='' className='productCardImg' loading='lazy' onError={showPlaceholder} />
         {discount > 0 && <span className='cardTags'>{discount}% off</span>}
       </div>
 
