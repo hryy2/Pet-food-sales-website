@@ -33,7 +33,6 @@ const products = [
     quantity: 40,
     size: ["3kg", "7kg"],
     color: FOOD_COLOURS,
-    tags: ["top-deal"],
     description:
       "Crunchy adult dog kibble made with free-range chicken, brown rice and pumpkin. Complete and balanced for everyday feeding.",
   },
@@ -46,7 +45,6 @@ const products = [
     quantity: 25,
     size: ["7kg", "12kg"],
     color: FOOD_COLOURS,
-    tags: [],
     description:
       "Grain-free recipe with pasture-raised lamb and kumara for dogs with sensitive stomachs. Added omega-3 for a glossy coat.",
   },
@@ -59,7 +57,6 @@ const products = [
     quantity: 35,
     size: ["1.5kg", "3kg"],
     color: FOOD_COLOURS,
-    tags: ["top-deal"],
     description:
       "Small, soft-centred bites sized for puppy teeth, with DHA to support healthy brain and eye development.",
   },
@@ -72,7 +69,6 @@ const products = [
     quantity: 20,
     size: ["3kg", "7kg"],
     color: FOOD_COLOURS,
-    tags: [],
     description:
       "Lower-calorie kibble for dogs aged seven and up, with green-lipped mussel and glucosamine for stiff joints.",
   },
@@ -85,7 +81,6 @@ const products = [
     quantity: 60,
     size: ["6 x 100g", "12 x 100g"],
     color: FOOD_COLOURS,
-    tags: ["top-deal"],
     description:
       "Tender chunks of white fish in a light broth. Serve on its own or as a topper to make dry food more tempting.",
   },
@@ -98,7 +93,6 @@ const products = [
     quantity: 80,
     size: ["150g", "300g"],
     color: FOOD_COLOURS,
-    tags: ["top-deal"],
     description:
       "Air-dried beef liver cut into pea-sized pieces, ideal as high-value rewards during training sessions.",
   },
@@ -113,7 +107,6 @@ const products = [
     quantity: 45,
     size: ["1.5kg", "4kg"],
     color: FOOD_COLOURS,
-    tags: ["top-deal"],
     description:
       "Complete dry food for adult cats with salmon as the first ingredient, plus taurine for heart and eye health.",
   },
@@ -126,7 +119,6 @@ const products = [
     quantity: 30,
     size: ["1.5kg", "4kg"],
     color: FOOD_COLOURS,
-    tags: [],
     description:
       "Fibre-rich recipe that helps indoor cats pass hairballs naturally, with fewer calories for a less active lifestyle.",
   },
@@ -139,7 +131,6 @@ const products = [
     quantity: 50,
     size: ["12 x 85g", "24 x 85g"],
     color: FOOD_COLOURS,
-    tags: ["top-deal"],
     description:
       "Smooth chicken mousse for kittens up to 12 months, easy to lap up and packed with protein for growing bodies.",
   },
@@ -152,7 +143,6 @@ const products = [
     quantity: 55,
     size: ["12 x 85g", "24 x 85g"],
     color: FOOD_COLOURS,
-    tags: [],
     description:
       "Flaked tuna in a savoury jelly. A complete wet food for adult cats that also helps with daily water intake.",
   },
@@ -165,7 +155,6 @@ const products = [
     quantity: 18,
     size: ["1.5kg", "3kg"],
     color: FOOD_COLOURS,
-    tags: ["top-deal"],
     description:
       "Grain-free dry food with duck and peas for cats with food sensitivities. Small kibble that is gentle on teeth.",
   },
@@ -178,7 +167,6 @@ const products = [
     quantity: 70,
     size: ["40g", "100g"],
     color: FOOD_COLOURS,
-    tags: [],
     description:
       "Single-ingredient freeze-dried chicken breast. Crumble over meals or offer a few pieces as a reward.",
   },
@@ -193,7 +181,6 @@ const products = [
     quantity: 40,
     size: ["M", "L"],
     color: ["Red-#d64541", "Blue-#2f6fb3"],
-    tags: ["top-deal"],
     description:
       "Thick braided cotton rope for tug-of-war and fetch. The fibres help clean teeth while your dog chews.",
   },
@@ -206,7 +193,6 @@ const products = [
     quantity: 35,
     size: ["S", "M"],
     color: ["Brown-#8b5a2b", "Grey-#8e8e8e"],
-    tags: ["top-deal"],
     description:
       "Soft plush hedgehog with a squeaker inside and reinforced seams. Best for gentle chewers and cuddlers.",
   },
@@ -219,7 +205,6 @@ const products = [
     quantity: 28,
     size: ["M", "L"],
     color: ["Green-#3a9d5d", "Orange-#f08a24"],
-    tags: [],
     description:
       "Fill it with kibble and adjust the opening to set the difficulty. Keeps busy dogs entertained at mealtime.",
   },
@@ -232,7 +217,6 @@ const products = [
     quantity: 32,
     size: ["M", "L", "XL"],
     color: ["Blue-#2f6fb3", "Black-#2b2b2b"],
-    tags: ["top-deal"],
     description:
       "Dense natural rubber bone for strong chewers. Textured grooves can be smeared with a little spread for extra interest.",
   },
@@ -245,7 +229,6 @@ const products = [
     quantity: 45,
     size: ["M"],
     color: ["Yellow-#f2c230", "Red-#d64541"],
-    tags: [],
     description:
       "Bright foam ring that floats, so it is easy to spot at the beach or in the lake. Soft on the mouth.",
   },
@@ -258,7 +241,6 @@ const products = [
     quantity: 15,
     size: ["M", "L"],
     color: ["Green-#3a9d5d"],
-    tags: ["top-deal"],
     description:
       "Fleece snuffle mat for hiding treats. Encourages natural foraging and slows down fast eaters. Machine washable.",
   },
@@ -273,7 +255,6 @@ const products = [
     quantity: 50,
     size: ["One size"],
     color: ["Pink-#e86a92", "Teal-#2a9d8f"],
-    tags: ["top-deal"],
     description:
       "Flexible wand with a feather and bell on the end. Great for interactive play and burning off energy indoors.",
   },
@@ -286,7 +267,6 @@ const products = [
     quantity: 60,
     size: ["One size"],
     color: ["Brown-#8b5a2b"],
-    tags: ["top-deal"],
     description:
       "Kiwi-bird shaped plush filled with dried catnip. Perfect for kicking, carrying and rolling around with.",
   },
@@ -299,7 +279,6 @@ const products = [
     quantity: 20,
     size: ["90cm", "120cm"],
     color: ["Blue-#2f6fb3", "Grey-#8e8e8e"],
-    tags: [],
     description:
       "Collapsible crinkle tunnel with a peep hole and a dangling pom-pom. Folds flat for storage.",
   },
@@ -312,7 +291,6 @@ const products = [
     quantity: 22,
     size: ["One size"],
     color: ["Silver-#b8bcc2", "Orange-#f08a24"],
-    tags: ["top-deal"],
     description:
       "Three-level track with spinning balls that cats can bat but not remove. Non-slip base keeps it in place.",
   },
@@ -325,7 +303,6 @@ const products = [
     quantity: 30,
     size: ["S", "M"],
     color: ["Natural-#c8a165"],
-    tags: [],
     description:
       "Woven sisal pad that protects your furniture. Lay it flat or hang it on a door handle.",
   },
@@ -338,10 +315,14 @@ const products = [
     quantity: 25,
     size: ["One size"],
     color: ["Silver-#b8bcc2"],
-    tags: ["top-deal"],
     description:
       "Rechargeable toy that moves a red dot in random patterns and switches off after 15 minutes of play.",
   },
-].map((product) => ({ ...product, images: [{ url: imagePath(product.title) }] }));
+].map((product) => ({
+  ...product,
+  // Only products that really have a discount are tagged as a deal.
+  tags: product.discount > 0 ? ["top-deal"] : [],
+  images: [{ url: imagePath(product.title) }],
+}));
 
 module.exports = { CATEGORIES, BRANDS, products, slugify, imagePath };
