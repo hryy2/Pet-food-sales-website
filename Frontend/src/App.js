@@ -15,6 +15,7 @@ import UserProfile from './Components/UserProfile/UserProfile'
 import Wishlist from './Components/Wishlist/Wishlist'
 import Layout from './Layouts/Layout/Layout'
 import { toast } from 'react-toastify'
+import ScrollToTop from './Components/ScrollToTop/ScrollToTop'
 import Checkout from './Components/Checkout/Checkout'
 import OrderSuccessfull from './Components/OrderSuccesfull/OrderSuccessfull'
 import OrderDetail from './Components/OrderDetail/OrderDetail'
@@ -44,7 +45,8 @@ const App = () => {
 
   return (
     <BrowserRouter>
-      <ToastContainer position='bottom-center' autoClose={1000} theme='dark' draggable />
+      <ToastContainer position='bottom-center' autoClose={2500} theme='dark' draggable />
+      <ScrollToTop />
       <Routes>
         <Route path='/' element={<Layout searchResults={searchResults} setSearchResults={setSearchResults} />}>
           <Route index element={<Homepage searchResults={searchResults} setSearchResults={setSearchResults} />} />
@@ -59,13 +61,13 @@ const App = () => {
             <Route path='/order-success' element={<OrderSuccessfull />} />
             <Route path='/order-detail/:id' element={<OrderDetail />} />
           </Route>
+          <Route path='*' element={<NotFound />} />
         </Route>
        {/* The login page is wrapped with AuthLayout and displayed in full screen */}
         <Route element={<AuthLayout />}>
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
       </Route>
-        <Route path='*' element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   )
