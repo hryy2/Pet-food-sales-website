@@ -1,41 +1,125 @@
-.orderDetail{
-    display: flex;
-    justify-content: center;
-    flex-direction: column;
-    align-items: center;
-} 
-.orderDetailBox{
-    display: flex;
-    width: 95%;
-    flex-direction: column;
+.orderDetailMessage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  min-height: 60vh;
+  padding: 24px 16px;
+  text-align: center;
 }
-.delvieryAddress{
- box-shadow: 0px 5px 5px 0px rgba(0, 0, 0, 0.3);
- width: 95%;
- padding: 20px;
- margin: 10px;
+
+.orderDetail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 18px;
+  width: 100%;
+  max-width: 900px;
+  min-height: 60vh;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  font-size: 15px;
+  color: #4b5563;
 }
-.deliveryAddressText{
-    font-size: 16px;
-    font-weight: 500;
+
+.orderDetailBack {
+  justify-self: start;
+  font-size: 14px;
+  font-weight: 500;
+  color: #2b6777;
 }
-.deliveryAddressName{
-    font-weight: 400;
-    margin-top: 5px;
+
+.orderDetailBack:hover {
+  text-decoration: underline;
 }
-.deliveryAddressDetail{
-     font-size: 14px;
-  margin-top: 10px;
-  font-weight: 300;
+
+.orderDetailHeader h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
 }
-.orderDetailProductDetail{
-  margin-left: 20px;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    width: 95%;
-     background-color: rgb(227, 248, 243, 0.5);
-     padding: 10px;
- 
+
+.orderDetailCards {
+  display: grid;
+  gap: 18px;
+}
+
+.orderDetailCard {
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background-color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.orderDetailCard h2 {
+  margin-bottom: 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.orderDetailName {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+a.orderDetailName:hover {
+  text-decoration: underline;
+}
+
+.orderDetailLine {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #eef0f2;
+  overflow-wrap: normal;
+}
+
+.orderDetailLine img {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.orderDetailLine .orderDetailLinePrice {
+  margin-left: auto;
+}
+
+@media (max-width: 480px) {
+  .orderDetailLine {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .orderDetailLinePrice {
+    flex-basis: 100%;
+    padding-left: 78px;
+  }
+}
+
+.orderDetailLineInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.orderDetailRow {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 12px;
+}
+
+.orderDetailTotal {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+@media (min-width: 700px) {
+  .orderDetailCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

@@ -1,12 +1,13 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import './Cart.css'
 import { formatPrice, discountedUnitPrice } from '../../utils/price'
+import { deliveryDate } from '../../utils/date'
 import { HiMiniMinus } from 'react-icons/hi2'
 import { IoAdd } from 'react-icons/io5'
 import { MdDelete } from 'react-icons/md'
 import { IoMdHeart } from 'react-icons/io'
 import Button from '../Button/Button'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useDispatch, useSelector, useStore } from 'react-redux'
 import { addToCartProduct, deleteProductFromCart, getCart } from '../../services/Cart/CartAction'
 import { toast } from 'react-toastify'
@@ -16,25 +17,30 @@ import { getWishlist } from '../../services/Wishlist/WishlistAction'
 import Cookies from 'js-cookie'
 
 const AddToCart = () => {
-  const navigate = useNavigate()
   const dispatch = useDispatch()
   const store = useStore()
+  const signedIn = Boolean(Cookies.get('LovepetUserToken'))
+  const [fetched, setFetched] = useState(!signedIn)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    if (Cookies.get('LovepetUserToken')) {
-      dispatch(getCart())
+    if (signedIn) {
+      Promise.resolve(dispatch(getCart())).then((error) => {
+        setFailed(Boolean(error))
+        setFetched(true)
+      })
     }
-  }, [])
+  }, [dispatch, signedIn])
 
-  const cart = useSelector((state) => state.cart)
-  const { Cart, loading } = cart
+  const { Cart, loading } = useSelector((state) => state.cart)
+  const items = (signedIn && Cart?.products) || []
 
-  const increaseDecreaseQuantity = async (value, product) => {
+  const changeQuantity = async (change, item) => {
     const data = {
-      productId: product.productId._id,
-      quantity: value,
-      color: product.color,
-      size: product.size,
+      productId: item.productId._id,
+      quantity: change,
+      color: item.color,
+      size: item.size,
     }
     const error = await dispatch(addToCartProduct(data))
     if (error) toast.error(error.message || 'Could not update quantity')
@@ -75,147 +81,125 @@ const AddToCart = () => {
     toast.success('Moved to your wishlist')
   }
 
+  if (!fetched && items.length === 0) {
+    return (
+      <div className='cartMessage'>
+        <ClipLoader color='#52ab98' size={35} aria-label='Loading your cart' />
+      </div>
+    )
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className='cartMessage'>
+        <img src='/images/illustrations/empty-cart.webp' alt='' width='200' height='200' />
+        <p className='cartMessageText'>
+          {failed ? 'We couldn\u2019t load your cart. Please refresh the page.' : 'Your cart is empty'}
+        </p>
+        <Button
+          widthButton='200px'
+          navigation={signedIn ? '/store' : '/login'}
+          title={signedIn ? 'Shop Now' : 'Login'}
+        />
+      </div>
+    )
+  }
+
   return (
-    <div className="w-full min-h-[60vh] px-4 md:px-10 py-6">
-      {loading && (
-        <div className="fixed inset-0 bg-white/70 z-50 flex items-center justify-center">
-          <ClipLoader color="#52ab98" size={35} />
-        </div>
-      )}
-
-      {Cart?.products?.length > 0 ? (
-        <div className="flex flex-col md:flex-row gap-6">
-          {/* Cart Items */}
-          <section className="md:w-2/3 space-y-4">
-            <h2 className="text-2xl font-semibold border-b pb-2">Your Cart</h2>
-            {Cart.products.map((item) => (
-              <div key={item._id} className="flex gap-4 p-4 border rounded-xl shadow-sm bg-white">
-                <img
-                  src={item.productId.images[0]?.url}
-                  alt={item.productId.title}
-                  className="w-24 h-24 object-cover rounded-md"
-                />
-                <div className="flex-1 space-y-2">
-                  <div className="flex justify-between items-center">
-                    <p
-                      onClick={() => navigate(`/productdetail/${item.productId._id}`)}
-                      className="text-lg font-medium cursor-pointer hover:underline"
-                    >
-                      {item.productId.title.slice(0, 30)} | {item.productId.brand}
-                    </p>
-                    <div className="text-right">
-                      <p className="text-green-600 font-semibold flex items-center gap-1">
-                        {formatPrice(discountedUnitPrice(item.productId) * item.quantity)}
-                      </p>
-                      <p className="line-through text-sm text-gray-400">
-                        {formatPrice(item.productId.price * item.quantity)}
-                      </p>
-                      <p className="text-sm text-red-500">{item.productId.discount}% off</p>
-                    </div>
-                  </div>
-
-                  <p className="text-sm text-gray-500">In Stock</p>
-                  <div className="text-sm text-gray-600 flex items-center gap-4">
-                    <span>Size: {item.size}</span>
-                    <span className="flex items-center gap-1">
-                      Color:
-                      <span
-                        className="w-4 h-4 rounded-full border"
-                        style={{ backgroundColor: item.color.split('-')[1] }}
-                      />
-                      {item.color.split('-')[0]}
+    <div className='cartPage'>
+      <section className='cartItems'>
+        <h1 className='cartHeading'>Your Cart</h1>
+        {items.map((item) => {
+          const product = item.productId
+          const colour = item.color?.split('-')
+          const inStock = product.quantity >= item.quantity
+          return (
+            <article key={item._id} className='cartItem'>
+              <Link to={`/productdetail/${product._id}`} className='cartItemImage'>
+                <img src={product.images?.[0]?.url} alt={product.title} />
+              </Link>
+              <div className='cartItemInfo'>
+                <Link to={`/productdetail/${product._id}`} className='cartItemTitle'>
+                  {product.title}
+                </Link>
+                <p className='cartItemOptions'>
+                  <span>Size: {item.size}</span>
+                  {colour && (
+                    <span className='cartItemColour'>
+                      Colour:
+                      <span className='cartSwatch' style={{ backgroundColor: colour[1] }} />
+                      {colour[0]}
                     </span>
-                  </div>
-
-                  <div className="flex flex-col md:flex-row md:items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => item.quantity > 1 && increaseDecreaseQuantity(-1, item)}
-                        className={`p-1 rounded-full border ${
-                          item.quantity < 2 ? 'text-gray-400' : 'text-red-500'
-                        }`}
-                      >
-                        <HiMiniMinus />
-                      </button>
-                      <span className="px-3">{item.quantity}</span>
-                      <button
-                        onClick={() => increaseDecreaseQuantity(1, item)}
-                        className="p-1 rounded-full border text-green-600"
-                      >
-                        <IoAdd />
-                      </button>
-                    </div>
-                    <div className="flex gap-4 mt-2 md:mt-0 text-sm text-gray-700">
-                      <button onClick={() => moveToWishlist(item)} className="flex items-center gap-1 text-green-600 hover:underline">
-                        <IoMdHeart /> Move to Wishlist
-                      </button>
-                      <button onClick={() => deleteProduct(item._id)} className="flex items-center gap-1 text-red-600 hover:underline">
-                        <MdDelete /> Delete
-                      </button>
-                    </div>
-                  </div>
+                  )}
+                </p>
+                <p className={inStock ? 'cartStock' : 'cartStock out'}>
+                  {inStock ? 'In stock' : `Only ${product.quantity} left in stock`}
+                </p>
+              </div>
+              <div className='cartItemPrice'>
+                <p className='cartPrice'>
+                  {formatPrice(discountedUnitPrice(product) * item.quantity)}
+                </p>
+                {product.discount > 0 && (
+                  <p className='cartOldPrice'>
+                    <s>{formatPrice(product.price * item.quantity)}</s>
+                    <span className='cartDiscount'>{product.discount}% off</span>
+                  </p>
+                )}
+              </div>
+              <div className='cartItemActions'>
+                <div className='cartQuantity'>
+                  <button
+                    type='button'
+                    aria-label='Decrease quantity'
+                    disabled={loading || item.quantity < 2}
+                    onClick={() => changeQuantity(-1, item)}
+                  >
+                    <HiMiniMinus />
+                  </button>
+                  <span>{item.quantity}</span>
+                  <button
+                    type='button'
+                    aria-label='Increase quantity'
+                    disabled={loading}
+                    onClick={() => changeQuantity(1, item)}
+                  >
+                    <IoAdd />
+                  </button>
                 </div>
+                <button type='button' className='cartMove' onClick={() => moveToWishlist(item)}>
+                  <IoMdHeart /> Move to Wishlist
+                </button>
+                <button type='button' className='cartDelete' onClick={() => deleteProduct(item._id)}>
+                  <MdDelete /> Delete
+                </button>
               </div>
-            ))}
-          </section>
+            </article>
+          )
+        })}
+      </section>
 
-          {/* Billing Section */}
-          <section className="md:w-1/3 p-4 border rounded-xl bg-white shadow-md">
-            <p className="text-sm text-green-600 mb-1">Delivery Free</p>
-            <p className="text-sm text-gray-600 mb-4">
-              Delivery by:{' '}
-              <span className="font-medium">
-                {new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toLocaleDateString('en-GB')}
-              </span>
-            </p>
-            {/* Coupon input hidden: the backend has no coupon endpoint yet. */}
-
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span>
-                  {formatPrice(Cart.totalPrice)}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span>Delivery</span>
-                <span className="text-green-600">Free</span>
-              </div>
-              <div className="flex justify-between font-semibold border-t pt-2">
-                <span>Total</span>
-                <span>
-                  <strong>{formatPrice(Cart.totalPrice)}</strong>
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-5">
-              <Button title="Proceed to Checkout" widthButton="100%" navigation="/checkout" />
-              <p
-                onClick={() => navigate('/store')}
-                className="text-center text-blue-600 text-sm mt-2 hover:underline cursor-pointer"
-              >
-                Continue Shopping
-              </p>
-            </div>
-          </section>
-        </div>
-      ) : (
-        <div className="text-center mt-10">
-          <img
-            className="mx-auto w-48"
-            src="https://res.cloudinary.com/dytlgwywf/image/upload/v1710181332/djyjxsphr874hu1od7xg.png"
-            alt="emptyCart"
-          />
-          <p className="mt-4 text-lg font-medium">Your cart is empty</p>
-          <div className="mt-4">
-            <Button
-              navigation={Cookies.get('LovepetUserToken') ? '/store' : '/login'}
-              title={Cookies.get('LovepetUserToken') ? 'Shop Now' : 'Login'}
-            />
-          </div>
-        </div>
-      )}
+      <section className='cartSummary'>
+        <h2 className='cartSummaryHeading'>Order summary</h2>
+        {/* Coupon input hidden: the backend has no coupon endpoint yet. */}
+        <p className='cartRow'>
+          <span>Subtotal</span>
+          <span>{formatPrice(Cart.totalPrice)}</span>
+        </p>
+        <p className='cartRow'>
+          <span>Delivery</span>
+          <span className='cartFree'>Free</span>
+        </p>
+        <p className='cartRow cartTotal'>
+          <span>Total</span>
+          <span>{formatPrice(Cart.totalPrice)}</span>
+        </p>
+        <p className='cartDeliveryDate'>Delivery by {deliveryDate()}</p>
+        <Button className='cartCheckout' title='Proceed to Checkout' navigation='/checkout' />
+        <Link to='/store' className='cartContinue'>
+          Continue Shopping
+        </Link>
+      </section>
     </div>
   )
 }
