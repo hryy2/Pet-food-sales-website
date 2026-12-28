@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { socialMedia } from '../../assets/ImportantData/socialMediaUrl'
 import { pages } from '../../assets/ImportantData/pagesNameAndPath'
 
@@ -11,7 +11,7 @@ const Footer = () => {
         <div>
           <h2 className="text-2xl font-bold mb-4">Lovepet</h2>
           <p className="text-sm text-[#666] leading-relaxed">
-            Curating timeless fashion pieces that inspire confidence and grace in every look.
+            Food, treats and toys for dogs and cats, delivered across New Zealand.
           </p>
         </div>
 
@@ -32,22 +32,26 @@ const Footer = () => {
           </ul>
         </div>
 
-        {/* Contact + Socials */}
+        {/* About + source code */}
         <div>
-          <h3 className="text-lg font-semibold mb-4">Contact</h3>
-          <p className="text-sm text-[#555]">Pet Village, Earth</p>
-          <p className="text-sm text-[#555]">+64 1234567899</p>
-          <p className="text-sm text-[#555] mb-4">Lovepet@gmail.com</p>
+          <h3 className="text-lg font-semibold mb-4">About</h3>
+          <p className="text-sm text-[#555]">Auckland, New Zealand</p>
+          <p className="text-sm text-[#555] mb-4">
+            This is a portfolio project: the brands are made up and no real orders are shipped.
+          </p>
 
           <div className="flex space-x-4 mt-2">
             {socialMedia.map((item, idx) => (
-              <Link
+              <a
                 key={idx}
-                to={item.link}
+                href={item.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={item.label}
                 className="text-[#333] hover:text-[#000] text-xl transition"
               >
                 {item.name}
-              </Link>
+              </a>
             ))}
           </div>
         </div>
@@ -56,7 +60,7 @@ const Footer = () => {
       <hr className="my-8 border-[#e0dcd8]" />
 
       <p className="text-center text-[#666] text-sm">
-        &copy; 2025 Lovepet. Designed by Tilly.
+        &copy; {new Date().getFullYear()} Lovepet. Designed by Tilly.
       </p>
     </footer>
   )
