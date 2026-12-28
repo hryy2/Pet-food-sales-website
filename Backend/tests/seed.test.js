@@ -34,6 +34,7 @@ describe("seed data", () => {
       expect(product.color.length).toBeGreaterThan(0);
       // Colours are "Name-#hex"; the frontend splits on "-".
       for (const colour of product.color) expect(colour).toMatch(/^[A-Za-z ]+-#[0-9a-f]{6}$/);
+      expect(product.tags.includes("top-deal")).toBe(product.discount > 0);
       const url = product.images[0].url;
       expect(url).toMatch(/^\/images\/products\/[a-z0-9-]+\.webp$/);
       expect(fs.existsSync(path.join(FRONTEND, "public", url))).toBe(true);
