@@ -1,129 +1,164 @@
-import { useSelector, useDispatch } from 'react-redux'
 import './Checkout.css'
 import React, { useState, useEffect } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import ClipLoader from 'react-spinners/ClipLoader'
-import { formatPrice } from '../../utils/price'
+import { FaPlus } from 'react-icons/fa6'
+import AddressForm from '../AddressForm/AddressForm'
+import Button from '../Button/Button'
+import { formatPrice, discountedUnitPrice } from '../../utils/price'
+import { deliveryDate } from '../../utils/date'
 import { userDetail } from '../../services/Authentication/authAction'
 import { getCart } from '../../services/Cart/CartAction'
-import { useNavigate } from 'react-router-dom'
 import { createOrder } from '../../services/Order/OrderAction'
+
 function Checkout() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
-  const user = useSelector((state) => state.auth)
-  const cart = useSelector((state) => state.cart)
-  const orderLoading = useSelector((state) => state.order.loading)
-  const { loading: userDetailLoading, userInformation } = user
-  const { Cart, loading } = cart
+  const { userInformation } = useSelector((state) => state.auth)
+  const { Cart } = useSelector((state) => state.cart)
+  const [fetched, setFetched] = useState(false)
+  const [placing, setPlacing] = useState(false)
+  const [adding, setAdding] = useState(false)
+  const [chosenId, setChosenId] = useState(null)
+
+  useEffect(() => {
+    Promise.all([dispatch(userDetail()), dispatch(getCart())]).finally(() => setFetched(true))
+  }, [dispatch])
+
+  const addresses = userInformation?.address || []
+  // The newest address is first, so it is the default until one is picked.
+  const selected = addresses.find((item) => item._id === chosenId) || addresses[0]
+  const items = Cart?.products || []
+
   // The order total is computed by the server from the cart; only the
   // payment method and the chosen saved address are sent.
-  const [orderDetail, setOrderDetail] = useState({
-    address: '',
-    COD: true,
-  })
-  useEffect(() => {
-    dispatch(userDetail())
-    dispatch(getCart())
-  }, [])
-  useEffect(() => {
-    setOrderDetail((prevOrderDetail) => ({
-      ...prevOrderDetail,
-      address: userInformation?.address?.[0],
-    }))
-  }, [userInformation])
   const placeOrder = async () => {
-    if (!orderDetail.address?._id) {
-      toast.error('Please add or select a delivery address')
+    if (placing) return
+    if (!selected) {
+      toast.error('Please add a delivery address')
       return
     }
-    const error = await dispatch(createOrder({ COD: orderDetail.COD, address: orderDetail.address._id }))
+    setPlacing(true)
+    const error = await dispatch(createOrder({ COD: true, address: selected._id }))
     if (error) {
+      setPlacing(false)
       toast.error(error.message || 'Could not place your order')
       return
     }
+    navigate('/order-success', { replace: true })
     dispatch(getCart())
-    navigate('/order-success')
   }
+
+  if (!fetched) {
+    return (
+      <div className='checkoutMessage'>
+        <ClipLoader color='#52ab98' size={35} aria-label='Loading checkout' />
+      </div>
+    )
+  }
+
+  if (items.length === 0 && !placing) {
+    return (
+      <div className='checkoutMessage'>
+        <img src='/images/illustrations/empty-cart.webp' alt='' width='200' height='200' />
+        <p>Your cart is empty, so there is nothing to check out.</p>
+        <Button widthButton='200px' navigation='/store' title='Shop Now' />
+      </div>
+    )
+  }
+
+  const showForm = adding || addresses.length === 0
+
   return (
-    <div className='flex '>
-      {(userDetailLoading || orderLoading) && (
-        <div className='loader'>
-          <ClipLoader
-            color={'#52ab98'}
-            loading={userDetailLoading || orderLoading}
-            size={25}
-            aria-label='Loading Spinner'
-            data-testid='loader'
-          />
-        </div>
-      )}
-      <div className='flex flex-col AddToCartPage md:flex-row w-[100%]'>
-        <section className=' md:w-2/3 checkoutContainer'>
-          <div className='selectAddress w-[100%]'>
-            <p className='selectAddress'>Select delivery address</p>
-            <div className='addresses'>
-              {userInformation &&
-                userInformation.address?.map((item) => (
-                  <div key={item._id} className='selectaddressBox'>
-                    <input
-                      type='checkbox'
-                      checked={orderDetail.address?._id === item._id}
-                      onChange={() =>
-                        setOrderDetail((prevOrderDetail) => ({ ...prevOrderDetail, address: item }))
-                      }
-                      className='checkBoxFilter'
-                    />
-                    <div>
-                      <div className='flex flex-row items-center justify-between'>
-                        <p className='font-medium selectaddressName'>
-                          {item.name}&nbsp;&nbsp;{item.mobile}
-                        </p>
-                      </div>
-                      <p className='selectaddressDetail'>
-                        {item.address},{item.locality},{item.city},{item.state}
-                      </p>
-                      <p className='text-xs font-medium'>{item.pincode}</p>
-                    </div>
-                  </div>
-                ))}
-            </div>
-            <p className='codOrder'>Cash on delivery</p>
-          </div>
+    <div className='checkoutPage'>
+      <div>
+        <h1 className='checkoutHeading'>Checkout</h1>
+        <section className='checkoutCard'>
+          <h2>Delivery address</h2>
+          {addresses.map((item) => (
+            <label
+              key={item._id}
+              className={selected._id === item._id ? 'checkoutOption selected' : 'checkoutOption'}
+            >
+              <input
+                type='radio'
+                name='delivery-address'
+                checked={selected._id === item._id}
+                onChange={() => setChosenId(item._id)}
+              />
+              <span>
+                <span className='checkoutOptionName'>{item.name}</span>
+                <span className='checkoutOptionDetail'>
+                  {[item.address, item.locality, item.city, item.state].filter(Boolean).join(', ')} {item.pincode}
+                </span>
+                <span className='checkoutOptionDetail'>{item.mobile}</span>
+              </span>
+            </label>
+          ))}
+          {showForm ? (
+            <AddressForm
+              onSaved={async () => {
+                await dispatch(userDetail())
+                setChosenId(null)
+                setAdding(false)
+              }}
+              onCancel={addresses.length > 0 ? () => setAdding(false) : undefined}
+            />
+          ) : (
+            <button type='button' className='checkoutAdd' onClick={() => setAdding(true)}>
+              <FaPlus /> Add a new address
+            </button>
+          )}
         </section>
-        <section className='w-[100%] mt-4 md:mt-0 md:w-1/3 billContainer'>
-          <div className='cartBillContainer md:ml-2'>
-            <p className='cartDelivery'>Delivery Free</p>
-            <p className='cartDeliveryDate'>
-              Delivery Date:{' '}
-              {new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toLocaleDateString('en-GB')}
-            </p>
-            <p className='mt-5'></p>
-            {/* Coupon input hidden: the backend has no coupon endpoint yet. */}
-            <div className=' cartPriceContainer'>
-              <div className='totalContainer'>
-                <p className='subTotal'>Subtotal</p>
-                <p className=' subTotal'>
-                  {formatPrice(Cart.totalPrice)}
-                </p>
-              </div>
-              <div className='totalContainer'>
-                <p className='smallHeadPrice'>Delivery</p>
-                <p className='smallHeadPrice'> Free</p>
-              </div>
-            </div>
-            <div className='totalContainer'>
-              <p className='subTotal'>Total Amount</p>
-              <p className=' subTotal'>{formatPrice(Cart.totalPrice)}</p>
-            </div>
-            <div className='proceedToCheckOut'>
-              <p onClick={placeOrder} className='continueShop'>
-                Place Order
-              </p>
-            </div>
-          </div>
+        <section className='checkoutCard'>
+          <h2>Payment</h2>
+          <label className='checkoutOption selected'>
+            <input type='radio' name='payment' checked readOnly />
+            <span>
+              <span className='checkoutOptionName'>Cash on delivery</span>
+              <span className='checkoutOptionDetail'>Pay when your order arrives.</span>
+            </span>
+          </label>
         </section>
       </div>
+
+      <section className='checkoutCard checkoutSummary'>
+        <h2>Order summary</h2>
+        {items.map((item) => (
+          <div key={item._id} className='checkoutItem'>
+            <img src={item.productId.images?.[0]?.url} alt='' />
+            <span className='checkoutItemInfo'>
+              {item.productId.title}
+              <span className='checkoutOptionDetail'>
+                {item.size} × {item.quantity}
+              </span>
+            </span>
+            <span>{formatPrice(discountedUnitPrice(item.productId) * item.quantity)}</span>
+          </div>
+        ))}
+        <p className='checkoutRow'>
+          <span>Subtotal</span>
+          <span>{formatPrice(Cart.totalPrice)}</span>
+        </p>
+        <p className='checkoutRow'>
+          <span>Delivery</span>
+          <span className='checkoutFree'>Free</span>
+        </p>
+        <p className='checkoutRow checkoutTotal'>
+          <span>Total</span>
+          <span>{formatPrice(Cart.totalPrice)}</span>
+        </p>
+        <p className='checkoutOptionDetail'>Delivery by {deliveryDate()}</p>
+        <Button
+          className='checkoutPlace'
+          title={placing ? 'Placing your order…' : 'Place Order'}
+          onClick={placeOrder}
+          disabled={placing || !selected}
+        />
+        {!selected && <p className='checkoutHint'>Save a delivery address to place your order.</p>}
+      </section>
     </div>
   )
 }

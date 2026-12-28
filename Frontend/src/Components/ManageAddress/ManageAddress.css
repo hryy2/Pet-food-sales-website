@@ -1,108 +1,72 @@
-.manage-address {
-  display: flex;
-  justify-content: center;
-  flex-direction: column;
+.manageAddress {
+  display: grid;
+  gap: 16px;
 }
-.addNewAddressButton {
+
+.manageAddressHeading {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.manageAddressEmpty {
+  padding: 20px 0;
   text-align: center;
-  padding: 5px;
-  border: 1px solid var(--primary);
-  margin-top: 10px;
-  width: 95%;
-  align-self: center;
-  cursor: pointer;
-  color: var(--primary);
+  color: #6b7280;
+}
+
+.manageAddress .addNewAddressButton,
+.manageAddress .dltIcon {
+  background: none;
+}
+
+.addNewAddressButton {
   display: flex;
-  flex-direction: row;
   align-items: center;
   justify-content: center;
-}
- 
-.addNewAddressButton:active {
-  color: var(--iconColor);
-  border: 1px solid var(--iconColor);
-}
-.addAddressBox {
-  background-color: rgb(227, 248, 243, 0.5);
-  width: 95%;
-  padding: 20px 10px;
-  display: flex;
-  flex-direction: column;
-  align-self: center;
-  
-}
-.twoInputSide {
-  display: flex;
-  align-items: center;
+  gap: 10px;
   width: 100%;
+  padding: 12px;
+  border: 1px solid var(--primary);
+  border-radius: 10px;
+  font-weight: 500;
+  color: #2b6777;
+}
+
+.manageAddress .addNewAddressButton:hover {
+  background-color: #f1f8f6;
+}
+
+.addressBox {
+  display: flex;
   justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
 }
-.newAddressHead {
+
+.addressName {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.addressDetail {
+  margin-top: 6px;
   font-size: 14px;
-  font-weight: 500;
-  color: var(--primary);
+  color: #6b7280;
+  overflow-wrap: anywhere;
 }
-.inputAddress {
-  outline: none;
+
+.dltIcon {
+  flex: none;
   padding: 10px;
-  border: 1px solid var(--primary);
-}
-.inputContainer {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  margin-top: 10px;
-}
-.textAreaAddress {
-  outline: none;
-  padding: 10px;
-  border: 1px solid var(--primary);
-  width: 100%;
-}
-.cancel {
-  color: var(--primary);
-  font-size: 16px;
-  font-weight: 500;
-  margin-left: 30px;
-  cursor: pointer;
-}
-.cancel:active{
-color: var(--iconColor);
-}
-.buttonsSaveCancel {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  margin-top: 20px;
-}
-.addresses{
-  display: flex;
-  flex-direction: column;
-  justify-items: center;
-  align-self: center;
-  width: 95%;
-  margin-top: 20px;
-}
-.addressBox{
-  border: 1px solid var(--lightGrey);
-  padding: 20px;
-}
-.addressName{
-  font-size: 14px;
-  
-}
-.addressDetail{
-  font-size: 14px;
-  margin-top: 10px;
-  font-weight: 300;
-}
-.dltIcon{
-  color: var(--iconColor);
-  padding: 5px;
-  font-size: 26px;
   border-radius: 50%;
-  cursor: pointer;
+  font-size: 18px;
+  color: #d92d20;
 }
-.dltIcon:hover{
-  background-color: var(--lightGrey);
+
+.manageAddress .dltIcon:hover {
+  background-color: #f3f4f6;
 }
