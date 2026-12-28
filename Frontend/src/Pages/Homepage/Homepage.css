@@ -1,79 +1,247 @@
-.blogMainHead {
-  font-size: 30px;
-  font-weight: 600;
-  margin-bottom: 2vh;
+/* Carousel */
+.heroSwiper {
+  width: 100%;
 }
 
-.homeContainer {
-  padding: 2vh 2vw;  /* 减小左右 padding */
+.heroSlide {
+  position: relative;
+  display: block;
+  color: #002855;
 }
 
-.swiper {
-  margin-left: 0;
-  margin-right: 0;
+.heroArt {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  max-height: 400px;
+  object-fit: cover;
+  object-position: right center;
 }
 
-.swiper-button {
-  cursor: pointer;
-}
-
-.swiper-button-prev:hover,
-.swiper-button-next:hover,
-.swiper-button-prev:focus,
-.swiper-button-next:focus {
-  color: var(--primary);
-  cursor: pointer;
-}
-
-/* 轮播图底部小圆点样式 */
-.swiper-pagination {
+.heroText {
   position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  inset: 0;
+  width: 54%;
+  padding: 0 0 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+}
+
+.heroTitle {
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 900;
+}
+
+.heroLead {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.heroAction {
+  margin-top: 4px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background-color: #002855;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+}
+
+.heroSlide:hover .heroAction {
+  background-color: #004aad;
+}
+
+@media (min-width: 576px) {
+  .heroArt {
+    aspect-ratio: 3 / 1;
+    max-height: 480px;
+  }
+  .heroText {
+    width: 46%;
+    padding: 0 0 12px 5%;
+  }
+  .heroTitle {
+    font-size: clamp(24px, 3.6vw, 56px);
+  }
+  .heroLead {
+    font-size: clamp(13px, 1.4vw, 20px);
+  }
+}
+
+@media (min-width: 960px) {
+  .heroText {
+    gap: 16px;
+  }
+  .heroAction {
+    padding: 12px 28px;
+    font-size: 16px;
+  }
+}
+
+/* Carousel indicators: bars instead of dots */
+.heroSwiper .swiper-pagination {
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
   display: flex;
   justify-content: center;
-  align-items: center;
   z-index: 10;
 }
 
-/* 将小圆点改为长方形 */
-.swiper-pagination-bullet {
+.heroSwiper .swiper-pagination-bullet {
   width: 20px;
   height: 6px;
-  background-color: rgba(255, 255, 255, 0.5);
-  border-radius: 3px;
   margin: 0 5px;
+  border-radius: 3px;
+  background-color: rgba(0, 40, 85, 0.25);
+  cursor: pointer;
   transition: background-color 0.3s;
 }
 
-/* 激活状态的长方形小圆点 */
-.swiper-pagination-bullet-active {
-  background-color: #fff;
+.heroSwiper .swiper-pagination-bullet-active {
   width: 25px;
+  background-color: #002855;
 }
 
-/* 分类按钮区域样式 */
- .category-button {
-  width: 280px; /* 增加按钮宽度 */
-  /* margin-left: 10px;  给每个按钮左边加点距离 */
-  /* margin-right: 10px; 给每个按钮右边加点距离 */
-} 
+/* Category buttons: two per row on phones, four on larger screens */
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
 
-/* 第一个按钮增加更大的左边距 */
- .category-button:first-child {
-  margin-left: 45px;  /* 增加左边距 */
-} 
-
-/* 第四个按钮增加更大的右边距 */
- .category-button:last-child {
-  margin-right: 45px; /* 增加右边距 */
-} 
-
-/* 使用 flex 使按钮有左右间距 */
- .category-buttons-container {
+.category-button {
   display: flex;
-  justify-content: space-between; /* 按钮之间均匀分布 */
-  gap: 10px;  /* 控制按钮之间的间距 */
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 80px;
+  border-radius: 8px;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
+.category-button:hover {
+  transform: scale(1.03);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.category-button img {
+  width: 32px;
+  height: 32px;
+}
+
+@media (min-width: 768px) {
+  .categoryGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+    padding: 24px 40px;
+  }
+  .category-button {
+    font-size: 16px;
+  }
+}
+
+/* Top Deals */
+.topDeals {
+  padding: 32px 16px 40px;
+  background-color: #f9f9f9;
+}
+
+.topDealsInner {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.topDealsHeading {
+  margin-bottom: 20px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.topDealsMessage {
+  padding: 32px 0;
+  text-align: center;
+  color: #4b5563;
+}
+
+.topDeals .topDealsRetry {
+  padding: 0;
+  background: none;
+  color: #2b6777;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* Room for the card shadow and hover lift, which the slider would cut off */
+.dealsSwiper {
+  padding: 8px 4px 28px;
+}
+
+.dealsSwiper .swiper-slide {
+  height: auto;
+}
+
+.dealsSwiper .productCard {
+  height: 100%;
+  max-width: none;
+}
+
+.dealsSwiper .swiper-button-prev,
+.dealsSwiper .swiper-button-next {
+  --swiper-navigation-size: 18px;
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  color: #002855;
+}
+
+.dealsSwiper .swiper-button-disabled {
+  opacity: 0;
+}
+
+/* Phones swipe; the arrows would only cover the cards */
+@media (hover: none) {
+  .dealsSwiper .swiper-button-prev,
+  .dealsSwiper .swiper-button-next {
+    display: none;
+  }
+}
+
+.dealSkeletons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-rows: 340px;
+  grid-auto-rows: 0;
+  column-gap: 16px;
+  overflow: hidden;
+}
+
+.dealSkeleton {
+  height: 340px;
+  border-radius: 10px;
+  background-color: #e9ecef;
+  animation: dealPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes dealPulse {
+  50% {
+    opacity: 0.5;
+  }
+}

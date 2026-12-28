@@ -1,5 +1,5 @@
 .helpCenterContainer {
-    min-height: 80vh;
+    min-height: 60vh;
     padding: 40px 20px;
     background-color: #ffffff;
     display: flex;
@@ -27,8 +27,12 @@
     transition: all 0.3s ease-in-out;
   }
   
-  .faqQuestion {
+  .faqItem .faqQuestion {
+    width: 100%;
+    gap: 12px;
     padding: 15px 20px;
+    background: none;
+    text-align: left;
     cursor: pointer;
     font-weight: 600;
     font-size: 1rem;
@@ -44,4 +48,7 @@
     font-size: 0.95rem;
     line-height: 1.6;
   }
-  
+
+  .faqQuestion svg {
+    flex: none;
+  }
