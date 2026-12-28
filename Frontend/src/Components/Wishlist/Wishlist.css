@@ -1,8 +1,45 @@
-.emptyWishlist{
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    align-content: center;
-    height: 200px;
+.wishlistMessage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  min-height: 60vh;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.wishlistMessageText {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.wishlistPage {
+  max-width: 1440px;
+  min-height: 60vh;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+
+.wishlistHeading {
+  margin-bottom: 20px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.wishlistGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .wishlistPage {
+    padding: 32px 40px 48px;
+  }
+  .wishlistGrid {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
 }

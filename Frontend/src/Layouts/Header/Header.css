@@ -60,14 +60,19 @@
   color: #222;
 }
 
+/* The box itself shows the focus state */
+.navBar .searchBox input:focus {
+  box-shadow: none;
+}
+
 /* 搜索图标 */
-.searchIcon {
-  color: #004AAD;
-  cursor: pointer;
-  font-size: 24px;
-  padding-left: 10px;
+.navBar .searchIcon {
+  flex: none;
   display: flex;
   align-items: center;
+  padding: 8px;
+  background: none;
+  font-size: 24px;
 }
 
 /* 顶部右侧图标组 */
@@ -93,19 +98,11 @@
   font-size: 13px;
   color: white;
   margin-top: 4px;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 0.3s ease, transform 0.3s ease;
   user-select: none;
 }
 
 .header-icon-group:hover .icon {
-  transform: translateY(-6px);
-}
-
-.header-icon-group:hover .icon-text {
-  opacity: 1;
-  transform: translateY(0);
+  transform: translateY(-2px);
 }
 
 /* 购物车数量红点 */
@@ -138,6 +135,27 @@
   overflow-y: auto;
   z-index: 1000;
   padding: 10px 0;
+}
+
+.searchField .searchAll {
+  width: 100%;
+  padding: 10px 20px;
+  background: none;
+  color: #004aad;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.searchEmpty {
+  padding: 8px 20px;
+  font-size: 14px;
+  color: #4b5563;
+  overflow-wrap: anywhere;
+}
+
+.searchValue svg {
+  flex: none;
 }
 
 .searchValue {
@@ -195,6 +213,15 @@
   color: #FF6008;
 }
 
+@media (max-width: 959px) {
+  .icon-text {
+    display: none;
+  }
+  .searchBox {
+    margin-top: 12px;
+  }
+}
+
 @media (max-width: 768px) {
   .searchBox {
     max-width: 100%;
@@ -216,9 +243,6 @@
   .icon {
     width: 24px;
     height: 24px;
-  }
-  .icon-text {
-    font-size: 12px;
   }
 }
 
@@ -249,6 +273,12 @@
 }
 
 @media (min-width: 960px) {
+  .navBar .box {
+    column-gap: 24px;
+  }
+  .navBar .box1 {
+    flex: none;
+  }
   .navBar .menu-toggle {
     display: none;
   }
@@ -268,10 +298,6 @@
   .header-icon-group {
     min-width: 32px;
     margin-left: 0;
-  }
-  /* 文字标签只在悬停时出现，触屏上无用，隐藏以节省宽度 */
-  .icon-text {
-    display: none;
   }
   .icon {
     width: 22px;

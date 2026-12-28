@@ -21,6 +21,33 @@ describe("search", () => {
     expect(dot.status).toBe(404);
   });
 
+  test("matches every word in the title, brand or category", async () => {
+    await createProduct({ title: "Barkwell Chicken Kibble", brand: "Barkwell", category: "Dog Food" });
+    await createProduct({ title: "Snoutsy Tug Rope", brand: "Snoutsy", category: "Dog Toy" });
+    await createProduct({ title: "Mewdle Chicken Mousse", brand: "Mewdle", category: "Cat Food" });
+
+    const cases = {
+      dog: ["Barkwell Chicken Kibble", "Snoutsy Tug Rope"],
+      "dog food": ["Barkwell Chicken Kibble"],
+      "Dog Toys": ["Snoutsy Tug Rope"],
+      "chicken cat": ["Mewdle Chicken Mousse"],
+      snoutsy: ["Snoutsy Tug Rope"],
+    };
+    for (const [query, titles] of Object.entries(cases)) {
+      const found = await api().get("/api/product/search").query({ query });
+      expect(found.body.data.map((p) => p.title).sort()).toEqual(titles);
+      const listed = await api().get("/api/product").query({ search: query });
+      expect(listed.body.data.product.map((p) => p.title).sort()).toEqual(titles);
+      expect(listed.body.data.totalProducts).toBe(titles.length);
+    }
+
+    const combined = await api().get("/api/product").query({ search: "chicken", category: "Cat Food" });
+    expect(combined.body.data.product.map((p) => p.title)).toEqual(["Mewdle Chicken Mousse"]);
+    for (const qs of ["search[$ne]=x", "search=a&search=b"]) {
+      expect((await api().get(`/api/product?${qs}`)).status).toBe(400);
+    }
+  });
+
   test("a missing or non-string query returns 400", async () => {
     expect((await api().get("/api/product/search")).status).toBe(400);
     expect((await api().get("/api/product/search?query[$ne]=x")).status).toBe(400);
@@ -105,6 +132,16 @@ describe("products", () => {
     expect(await titles("totalRatings[gte]=4&totalRatings[gte]=4")).toEqual(["Mid", "Dear"]);
     // Operators other than the supported ones are ignored, not passed to MongoDB.
     expect(await titles("price[$where]=1")).toEqual(["Cheap", "Mid", "Dear"]);
+  });
+
+  test("pages do not overlap when many products share the sort value", async () => {
+    for (let i = 0; i < 20; i += 1) await createProduct({ title: `Same price ${i}`, price: 10 });
+    const seen = [];
+    for (const page of [1, 2, 3]) {
+      const res = await api().get("/api/product").query({ sort: "price", page });
+      seen.push(...res.body.data.product.map((p) => p._id));
+    }
+    expect(new Set(seen).size).toBe(20);
   });
 
   test("the category filter rejects query-string operators", async () => {

@@ -26,6 +26,20 @@ const PRODUCT_FIELDS = [
 const MAX_SEARCH_LENGTH = 100;
 const PAGE_SIZE = 8;
 
+// Every word must appear in the title, brand or category, in any order, so
+// "dog food" finds everything in Dog Food even when no title contains "dog".
+// A plural also matches its singular ("dog toys" -> Dog Toy).
+const searchFilter = (text) => ({
+  $and: text
+    .trim()
+    .split(/\s+/)
+    .map((word) => {
+      const stem = /[^s]s$/i.test(word) && word.length > 3 ? word.slice(0, -1) : word;
+      const match = { $regex: escapeRegex(stem), $options: "i" };
+      return { $or: [{ title: match }, { brand: match }, { category: match }] };
+    }),
+});
+
 // Admin only.
 const createProduct = asyncHandler(async (req, res) => {
   const newProduct = await Product.create(pick(req.body, PRODUCT_FIELDS));
@@ -90,6 +104,12 @@ const getAllProduct = asyncHandler(async (req, res) => {
     const category = req.query.category.trim();
     if (category) queryObj.category = category;
   }
+  if (req.query.search !== undefined) {
+    if (typeof req.query.search !== "string" || req.query.search.length > MAX_SEARCH_LENGTH) {
+      throw httpError(400, "search must be a single string");
+    }
+    if (req.query.search.trim()) Object.assign(queryObj, searchFilter(req.query.search));
+  }
   if (req.query.color) {
     const colors = (Array.isArray(req.query.color) ? req.query.color : [req.query.color]).map(String);
     queryObj.color = { $in: colors };
@@ -97,7 +117,9 @@ const getAllProduct = asyncHandler(async (req, res) => {
 
   let query = Product.find(queryObj);
   const sort = typeof req.query.sort === "string" ? req.query.sort : "";
-  query = query.sort(sort && sort !== "null" ? sort.split(",").join(" ") : "-createdAt");
+  // _id breaks ties: without it, products with the same price could repeat on
+  // one page and be missing from another.
+  query = query.sort(`${sort && sort !== "null" ? sort.split(",").join(" ") : "-createdAt"} _id`);
 
   const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
   query = query.skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE);
@@ -107,6 +129,7 @@ const getAllProduct = asyncHandler(async (req, res) => {
     success: true,
     data: {
       product,
+      totalProducts,
       totalPages: Math.ceil(totalProducts / PAGE_SIZE),
     },
   });
@@ -121,9 +144,7 @@ const searchProducts = asyncHandler(async (req, res) => {
     return res.status(400).json({ message: "Search query is too long" });
   }
 
-  const products = await Product.find({
-    title: { $regex: escapeRegex(query.trim()), $options: "i" },
-  }).limit(50);
+  const products = await Product.find(searchFilter(query)).limit(50);
 
   if (products.length === 0) {
     return res.status(404).json({ message: "No products found" });
