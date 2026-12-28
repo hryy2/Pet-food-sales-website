@@ -118,6 +118,8 @@ export const userDetail = () => async (dispatch) => {
       }, 1000)
     }
   } catch (err) {
+    // An expired or revoked session: forget it, so pages ask for a new login.
+    if (err.response?.status === 401) Cookies.remove('LovepetUserToken')
     dispatch(UserDetailFailure((err.response?.data || { message: 'Network error, please try again' })))
     setTimeout(() => {
       dispatch(resetUserDetail())
