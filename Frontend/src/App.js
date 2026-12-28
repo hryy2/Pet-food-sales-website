@@ -20,10 +20,8 @@ import OrderSuccessfull from './Components/OrderSuccesfull/OrderSuccessfull'
 import OrderDetail from './Components/OrderDetail/OrderDetail'
 import PrivateLayout from './Layouts/PrivateLayout/PrivateLayout'
 import NotFound from './Components/NotFound/NotFound'
-import { useState } from 'react'
 
 const App = () => {
-  const [searchResults, setSearchResults] = useState([]);
   useEffect(() => {
     const handleOnline = () => {
       toast.success('You are now back online!')
@@ -46,8 +44,8 @@ const App = () => {
     <BrowserRouter>
       <ToastContainer position='bottom-center' autoClose={1000} theme='dark' draggable />
       <Routes>
-        <Route path='/' element={<Layout searchResults={searchResults} setSearchResults={setSearchResults} />}>
-          <Route index element={<Homepage searchResults={searchResults} setSearchResults={setSearchResults} />} />
+        <Route path='/' element={<Layout />}>
+          <Route index element={<Homepage />} />
           <Route path='store' element={<Store />} />
           <Route path='productdetail/:id' element={<ProductDetail />} />
           <Route path='help' element={<HelpCenter />} />
