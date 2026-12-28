@@ -1,20 +1,15 @@
+import React from 'react'
 import Cookies from 'js-cookie'
-import { Outlet } from 'react-router-dom'
-import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
-const PrivateLayout = ({ children }) => {
-  const navigate = useNavigate()
-  useEffect(() => {
-    const token = Cookies.get('LovepetUserToken')
-    if (!token) {
-      navigate('/login')
-    }
-  }, [navigate])
-  return (
-    <>
-      <Outlet />
-    </>
-  )
+// Pages that need an account. Guests go to the login page, which sends them
+// back to the page they asked for.
+const PrivateLayout = () => {
+  const { pathname, search } = useLocation()
+  if (!Cookies.get('LovepetUserToken')) {
+    return <Navigate to='/login' replace state={{ from: `${pathname}${search}` }} />
+  }
+  return <Outlet />
 }
+
 export default PrivateLayout
