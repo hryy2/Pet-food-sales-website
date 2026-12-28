@@ -4,39 +4,44 @@ import { FaChevronDown, FaChevronUp } from 'react-icons/fa'
 
 const faqs = [
   {
-    question: 'Which pets are suitable for your pet food?',
-    answer: 'Our products are mainly suitable for dogs and cats. We have corresponding nutritional formulas for pets of different ages and body types. Please select the appropriate products according to your category.',
+    question: 'Which pets do you cater for?',
+    answer:
+      'Dogs and cats. We stock food, treats and toys for both; use the category buttons on the homepage to go straight to the right shelf.',
   },
   {
-    question: 'How long is the shelf life of pet food?',
-    answer: 'Most pet food has a shelf life of 12 to 18 months. For specific details, please check the production and expiration dates on the back of the package.',
+    question: 'How do I choose the right food for my pet?',
+    answer:
+      'Start with age: puppies and kittens, adults and seniors need different recipes. The product page lists the main ingredients and who the food is for. If your pet has a medical condition, ask your vet first.',
   },
   {
-    question: 'Do you offer grain-free or natural organic pet food?',
-    answer: 'Yes, we offer food options that are grain-free, organic, and targeted at pets with sensitive stomachs. Please select the relevant labels in the product filter.',
+    question: 'Do you have grain-free food?',
+    answer: 'Yes. Type "grain-free" in the search box to see the grain-free recipes for dogs and cats.',
   },
   {
-    question: 'How should I choose the food suitable for my pet?',
-    answer: 'You can filter your pet based on its age (juvenile, adult, old), weight, breed and whether it has a history of allergies. If you have any questions, you can contact customer service for recommendations.',
+    question: 'How long does pet food keep?',
+    answer:
+      'Most dry food keeps for 12 to 18 months unopened. Check the best-before date on the pack, and keep opened bags sealed in a cool, dry place.',
   },
   {
-    question: 'Is it possible to taste it or have a small trial package?',
-    answer: 'Some brands offer sample packs or small packages. You can check the product details to see if a sample option is available.',
+    question: 'My pet feels unwell after trying a new food. What should I do?',
+    answer:
+      'Stop feeding it and contact your vet. When you change foods, mix the new one in gradually over about a week.',
   },
   {
-    question: 'What should I do if my pet feels unwell after eating your product?',
-    answer: 'Please stop feeding immediately and contact a veterinarian. If it is confirmed to be a product issue, we will assist in handling returns and exchanges and record feedback to improve the product.',
+    question: 'Where do you deliver, and what does it cost?',
+    answer:
+      'Delivery is free throughout New Zealand. The cart shows the estimated delivery date before you place your order.',
   },
   {
-    question: 'What is the delivery range and time like?',
-    answer: 'We currently support delivery throughout New Zealand. Orders will be dispatched within 1-3 working days, but there may be slight delays in some areas.',
+    question: 'How can I pay?',
+    answer: 'Orders are paid by cash on delivery. You do not need to enter any card details.',
   },
   {
-    question: 'Is regular subscription service supported?',
-    answer: 'Sure! We support a monthly regular delivery service, allowing you to continuously replenish pet food without having to place repeated orders.',
-  }
+    question: 'Where can I see my orders?',
+    answer:
+      'Open your profile and choose My Orders. You can also rate the products you have bought there.',
+  },
 ]
-
 
 const HelpCenter = () => {
   const [activeIndex, setActiveIndex] = useState(null)
@@ -47,14 +52,19 @@ const HelpCenter = () => {
 
   return (
     <div className="helpCenterContainer">
-      <h2 className="helpTitle">Help Center - Frequently Asked Questions</h2>
+      <h2 className="helpTitle">Help Center</h2>
       <div className="faqList">
         {faqs.map((faq, index) => (
           <div className="faqItem" key={index}>
-            <div className="faqQuestion" onClick={() => toggleFAQ(index)}>
+            <button
+              type="button"
+              className="faqQuestion"
+              aria-expanded={activeIndex === index}
+              onClick={() => toggleFAQ(index)}
+            >
               <span>{faq.question}</span>
-              {activeIndex === index ? <FaChevronUp /> : <FaChevronDown />}
-            </div>
+              {activeIndex === index ? <FaChevronUp aria-hidden="true" /> : <FaChevronDown aria-hidden="true" />}
+            </button>
             {activeIndex === index && <div className="faqAnswer">{faq.answer}</div>}
           </div>
         ))}
