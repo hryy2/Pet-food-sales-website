@@ -10,6 +10,20 @@ I took over this project as an existing codebase. After reviewing it, I fixed th
 ## Live Demo
 Frontend: [https://pet-frontend-phi.vercel.app](https://pet-frontend-phi.vercel.app/)
 
+## Screenshots
+
+| Homepage | Store |
+|----------|-------|
+| ![Homepage with a banner, category buttons and top deals](docs/screenshots/home.webp) | ![Store filtered to cat food](docs/screenshots/store.webp) |
+
+![Product page with size, colour and stock](docs/screenshots/product.webp)
+
+| Homepage | Store | Checkout | Orders |
+|----------|-------|----------|--------|
+| ![Homepage on a phone](docs/screenshots/home-mobile.webp) | ![Store on a phone](docs/screenshots/store-mobile.webp) | ![Checkout on a phone](docs/screenshots/checkout-mobile.webp) | ![Order history on a phone](docs/screenshots/orders-mobile.webp) |
+
+The brands, products and pictures are made up; the pictures are drawn by scripts in this repository.
+
 ## Tech Stack
 
 | Layer    | Tech |
@@ -35,6 +49,7 @@ Frontend/
   src/services/     Redux actions/reducers per feature
   src/Components/   Pages and UI components
   public/images/products/  Generated packaging images for the demo products
+docs/screenshots/   Pictures used in this README
 ```
 
 ## Getting Started
