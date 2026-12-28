@@ -37,22 +37,25 @@ export const resetProductState = () => ({
   type: 'PRODUCT_RESET_STATE',
 })
 
-
-
+// Only the answer to the newest request may update the list: a slow response
+// for the previous filter must not replace the current one.
+let latestProductRequest = 0
 
 export const getProduct = (filter) => async (dispatch) => {
-  const filterParam = filter ? `?${filter}&limit=8` : '?sort=null&page=1&limit=8'
+  const filterParam = filter ? `?${filter}` : ''
+  latestProductRequest += 1
+  const request = latestProductRequest
   dispatch(getProductRqst())
   try {
     const response = await axios.get(`${baseUrl}/product${filterParam}`, Config())
-    if (response) {
+    if (response && request === latestProductRequest) {
       await dispatch(getProductSuccess(response.data))
       setTimeout(() => {
         dispatch(resetProductState())
       }, 1000)
     }
   } catch (err) {
-  
+    if (request !== latestProductRequest) return
     dispatch(getProductFailure((err.response?.data || { message: 'Network error, please try again' })))
     return (err.response?.data || { message: 'Network error, please try again' })
   }
@@ -75,53 +78,11 @@ export const getAllProduct = () => async (dispatch) => {
   }
 }
 
-export const getProductsByKeyword = (keyword) => async (dispatch) => {
-  // 如果没有传入关键字，直接返回
-  if (!keyword) {
-    return;
-  }
-
-  dispatch(getProductRqst()); // 开始请求，派发请求开始的 action
-
-  try {
-    // 这里的 API 路径需要根据你实际的后端接口来调整
-    const response = await axios.get(`${baseUrl}/product/search?query=${encodeURIComponent(keyword)}`, Config());
-
-    if (response) {
-      await dispatch(getProductSuccess(response.data));  // 请求成功，保存数据
-      setTimeout(() => {
-        dispatch(resetProductState()); // 重置状态
-      }, 1000);
-    }
-  } catch (err) {
-    dispatch(getProductFailure(err.response?.data || "Something went wrong"));  // 请求失败，处理错误
-    return err.response?.data;
-  }
-};
-
-
-
-
-// export const getProductById = (slug) => async (dispatch) => {
-//   dispatch(getProductByIdRqst())
-//   try {
-//     const response = await axios.get(`${baseUrl}/product/${slug}`, Config())
-//     if (response) {
-//       await dispatch(getProductByIdSuccess(response.data))
-//       setTimeout(() => {
-//         dispatch(resetProductState())
-//       }, 1000)
-//     }
-//   } catch (err) {
-//     dispatch(getProductByIdFailure((err.response?.data || { message: 'Network error, please try again' })))
-//     return (err.response?.data || { message: 'Network error, please try again' })
-//   }
-// }
 export const getProductById = (id) => async (dispatch) => {
   // 检查 ID 是否有效
   if (!id || id === 'undefined') {
     console.error("Invalid product ID:", id); // 输出错误信息
-    return dispatch(getProductByIdFailure("Invalid product IDDI")); // Dispatch 失败 action
+    return dispatch(getProductByIdFailure("Invalid product ID")); // Dispatch 失败 action
   }
 
   dispatch(getProductByIdRqst());  // 发起请求
@@ -140,8 +101,6 @@ export const getProductById = (id) => async (dispatch) => {
     return err.response?.data;
   }
 };
-
-
 
 export const addProductInWishlist = (prodId) => async (dispatch) => {
   dispatch(addProductInWishlistRqst())

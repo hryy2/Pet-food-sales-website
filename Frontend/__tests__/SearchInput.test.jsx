@@ -9,7 +9,7 @@ test('user can type in search box', () => {
   render(
     <Provider store={store}>
       <BrowserRouter>
-        <Header searchResults={[]} setSearchResults={jest.fn()} />
+        <Header />
       </BrowserRouter>
     </Provider>
   )

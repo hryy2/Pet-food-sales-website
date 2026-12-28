@@ -1,67 +1,77 @@
-
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import logo from '../../assets/images/logo.png'
 import './Header.css'
-import { useNavigate, useLocation } from 'react-router-dom'
 import { useState, useEffect, useRef } from 'react'
 import { RiSearchLine, RiMenuLine, RiCloseLine } from 'react-icons/ri'
 import { pages } from '../../assets/ImportantData/pagesNameAndPath'
 import { useDispatch, useSelector } from 'react-redux'
-import { getAllCategory } from '../../services/Category/CategoryActions'
 import { getCart } from '../../services/Cart/CartAction'
-import debounce from 'lodash.debounce'
 import Cookies from 'js-cookie'
-import { Link } from 'react-router-dom'
 import { baseUrl } from '../../utils/baseUrl'
 
-const Header = ({ setSearchResults, searchResults }) => {
+const MAX_SUGGESTIONS = 8
+
+const Header = () => {
   const location = useLocation();
   const token = Cookies.get('LovepetUserToken');
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [hamBurger, setHamBurger] = useState(false);
-  const [SearchDiv, setSearchDiv] = useState(true);
-  const divRef = useRef(null);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  // null = no answer for the current text yet, [] = nothing found
+  const [suggestions, setSuggestions] = useState(null);
   const [query, setQuery] = useState('');
+  const divRef = useRef(null);
 
-  // 获取商品和购物车数据
+  // Guests have no cart on the server; asking for it only gives a 401.
   useEffect(() => {
-    dispatch(getAllCategory());
-    dispatch(getCart());
-  }, [dispatch]);
+    if (token) dispatch(getCart());
+  }, [dispatch, token]);
 
-
-  const debouncedDispatch = debounce(async (value) => {
-    if (value) {
+  // Suggestions while typing. The cleanup cancels the pending request, so an
+  // old answer can never replace the results of a newer one.
+  useEffect(() => {
+    const text = query.trim();
+    setSuggestions(null);
+    if (!text) return undefined;
+    let current = true;
+    const timer = setTimeout(async () => {
       try {
-        const response = await fetch(`${baseUrl}/product/search?query=${encodeURIComponent(value)}`);
+        const response = await fetch(`${baseUrl}/product/search?query=${encodeURIComponent(text)}`);
         const data = await response.json();
-        // 没有匹配时后端返回 404 和 { message }，这里统一传数组
-        setSearchResults(response.ok && Array.isArray(data.data) ? data.data : []);
+        // The backend answers 404 with a message when nothing matches.
+        if (!response.ok && response.status !== 404) return;
+        if (current) setSuggestions(Array.isArray(data.data) ? data.data : []);
       } catch (err) {
-        console.error('Error fetching search results:', err);
-        setSearchResults([]);
+        // Offline: no suggestions; submitting shows the error on the store page.
       }
-    }
-  }, 200);
+    }, 200);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [query]);
 
- useEffect(() => {
-    if (query.trim() !== '') {
-      debouncedDispatch(query);
-    } else {
-      setSearchResults([]);  // 如果没有搜索内容，清空搜索结果
-    }
-    return () => debouncedDispatch.cancel();
-  }, [query, setSearchResults]); // 将setSearchResults作为依赖传入
+  // A new page starts with a closed menu and an empty search box.
+  useEffect(() => {
+    setHamBurger(false);
+    setShowSuggestions(false);
+    setQuery('');
+  }, [location.pathname, location.search]);
+
+  const submitSearch = (event) => {
+    event.preventDefault();
+    const text = query.trim();
+    if (text) navigate(`/store?search=${encodeURIComponent(text)}`);
+  };
 
   const cart = useSelector((state) => state.cart.Cart);
-  // const searchResults = useSelector((state) => state.product.productsByKeyword);  // 获取搜索结果
   const isLoginPage = location.pathname === '/login';
 
   useEffect(() => {
     function handleClickOutside(event) {
       if (divRef.current && !divRef.current.contains(event.target)) {
-        setSearchDiv(false);
+        setShowSuggestions(false);
       }
     }
     document.addEventListener('click', handleClickOutside);
@@ -81,92 +91,79 @@ const Header = ({ setSearchResults, searchResults }) => {
   }, [hamBurger]);
 
   return (
-    <div className='w-[screen]'>
+    <header>
       <nav className='z-20 shadow navBar md:block md:items-center bg-[#00205B]'>
         <div className='justify-between block p-4 md:p-4 md:flex first'>
           <div className='flex flex-wrap items-center md:w-full box'>
-            <div className='flex items-center box1' onClick={() => navigate('/')}>
+            <Link to='/' className='flex items-center box1'>
               <img className='inline h-6 md:h-8 logo' src={logo} alt='' />
-              <span className="text-xl md:text-2xl name">
-                <Link to="/">
-                  <b style={{
-                    fontSize: 50,
-                    color: 'white',
-                    fontFamily: "'Pacifico', cursive",
-                    letterSpacing: '1px',
-                    textShadow: '2px 2px 6px rgba(0, 0, 0, 0.4)'
-                  }}>
-                    Lovepet
-                  </b>
-                </Link>
+              <span className='name'>
+                <b>Lovepet</b>
               </span>
-            </div>
+            </Link>
             <div ref={divRef} className='md:flex-1 order-2 flex-[100%] min-w-0'>
-              <div
-                onClick={() => setSearchDiv(true)}
+              <form
+                role='search'
+                onSubmit={submitSearch}
                 className='flex items-center md:my-0 mt-3 justify-between searchBox'
               >
                 <input
-                  type="text"
+                  type='text'
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search for products..."
-                  className="w-full px-4 py-2 rounded-full focus:outline-none"
-                />
-                <span
-                  className='text-xl p-[10px] md:p-2 md:text-2xl searchIcon cursor-pointer'
-                  onClick={() => {
-                    debouncedDispatch(query);
-                    setSearchDiv(true);
+                  maxLength={100}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setShowSuggestions(true);
                   }}
-                >
-                  <RiSearchLine color='black' />
-                </span>
-                {SearchDiv && searchResults?.length > 0 && (
-                  <div className='searchField bg-white rounded shadow-md mt-2 p-2'>
-                    {searchResults.slice(0, 10).map((item) => (
-                      <p
-                        key={item._id}
-                        onClick={() => navigate(`/productdetail/${item._id}`)}
-                        className='searchValue cursor-pointer hover:bg-gray-100 p-2 rounded flex items-center'
-                      >
-                        <RiSearchLine size={14} color='grey' />
-                        &nbsp;&nbsp;{item.title}
-                      </p>
+                  onFocus={() => setShowSuggestions(true)}
+                  placeholder='Search for products...'
+                  aria-label='Search for products'
+                  className='w-full px-4 py-2 rounded-full focus:outline-none'
+                />
+                <button type='submit' className='searchIcon' aria-label='Search'>
+                  <RiSearchLine color='black' aria-hidden='true' />
+                </button>
+                {showSuggestions && query.trim() && suggestions && (
+                  <div className='searchField'>
+                    {suggestions.length === 0 && (
+                      <p className='searchEmpty'>No products found for &ldquo;{query.trim()}&rdquo;</p>
+                    )}
+                    {suggestions.slice(0, MAX_SUGGESTIONS).map((item) => (
+                      <Link key={item._id} to={`/productdetail/${item._id}`} className='searchValue'>
+                        <RiSearchLine size={14} color='grey' aria-hidden='true' />
+                        <span>{item.title}</span>
+                      </Link>
                     ))}
+                    {suggestions.length > MAX_SUGGESTIONS && (
+                      <button type='submit' className='searchAll'>
+                        See all results
+                      </button>
+                    )}
                   </div>
                 )}
-              </div>
+              </form>
             </div>
             <div className='flex-col items-end justify-end flex-1 md:flex-none order-1 md:flex md:order-3 box3'>
               <div className='flex justify-end gap-1 md:gap-1 items-center pr-2'>
-                {/* Wishlist */}
-                <div className="header-icon-group" onClick={() => navigate('/wishlist')}>
-                  <img src='/images/wishlist.png' alt="Wishlist" className="icon" />
-                  <span className="icon-text text-white">Wishlist</span>
-                </div>
-                {/* Cart */}
-                <div className="header-icon-group relative" onClick={() => navigate('/cart')}>
-                  <img src='/images/cart2.png' alt="Cart" className="icon" />
+                <Link to='/wishlist' className='header-icon-group' aria-label='Wishlist'>
+                  <img src='/images/wishlist.png' alt='' className='icon' />
+                  <span className='icon-text'>Wishlist</span>
+                </Link>
+                <Link to='/cart' className='header-icon-group' aria-label='Cart'>
+                  <img src='/images/cart2.png' alt='' className='icon' />
                   {cart?.products?.length > 0 && token && (
-                    <div className="cart-badge">{cart.products.length}</div>
+                    <span className='cart-badge'>{cart.products.length}</span>
                   )}
-                  <span className="icon-text text-white">Cart</span>
-                </div>
-                {/* Profile */}
-                {token ? (
-                  <div className="header-icon-group" onClick={() => navigate('/userprofile?tab=My Account')}>
-                    <img src='/images/personal.png' alt="Profile" className="icon" />
-                    <span className="icon-text text-white">Profile</span>
-                  </div>
-                ) : (
-                  !isLoginPage && (
-                    <div className="header-icon-group" onClick={() => navigate('/login')}>
-                      <img src='/images/user.png' alt="Login" className="icon" />
-                      <span className="icon-text text-white">Login</span>
-                    </div>
-                  )
-                )}
+                  <span className='icon-text'>Cart</span>
+                </Link>
+                <Link
+                  to={token ? '/userprofile?tab=My Account' : '/login'}
+                  className='header-icon-group'
+                  aria-label={token ? 'Profile' : 'Login'}
+                >
+                  <img src='/images/user.png' alt='' className='icon' />
+                  <span className='icon-text'>{token ? 'Profile' : 'Login'}</span>
+                </Link>
                 {/* 移动端菜单按钮 */}
                 <button
                   type='button'
@@ -224,7 +221,7 @@ const Header = ({ setSearchResults, searchResults }) => {
           ))}
         </ul>
       </nav>
-    </div>
+    </header>
   );
 };
 

@@ -1,61 +1,57 @@
 import './Wishlist.css'
 import ProductCard from '../../Components/ProductCard/ProductCard'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { getWishlist } from '../../services/Wishlist/WishlistAction'
 import ClipLoader from 'react-spinners/ClipLoader'
 import Button from '../Button/Button'
 import Cookies from 'js-cookie'
 import { TOKEN_COOKIE } from '../../utils/AxiosConfig'
+
 const Wishlist = () => {
   const dispatch = useDispatch()
-  useEffect(() => {
-    if (Cookies.get(TOKEN_COOKIE)) {
-      dispatch(getWishlist())
-    }
-  }, [])
+  const signedIn = Boolean(Cookies.get(TOKEN_COOKIE))
+  // Nothing to load for a guest; otherwise wait before saying the list is empty.
+  const [loaded, setLoaded] = useState(!signedIn)
+  // Products deleted from the shop come back as null.
+  const items = (useSelector((state) => state.wishlist.Wishlist)?.wishlist || []).filter((item) => item?._id)
 
-  const wishlist = useSelector((state) => state.wishlist)
-  const { loading, Wishlist } = wishlist
-  return (
-    <>
-      <div className='flex justify-center items-center min-h-[70vh]'>
-        {Wishlist?.wishlist?.length > 0 ? (
-          <div className='grid justify-between grid-cols-2 gap-0 md:grid-cols-5 wishListContainer '>
-            {loading && (
-              <div className='loader'>
-                <ClipLoader
-                  color={'#52ab98'}
-                  loading={loading}
-                  size={25}
-                  aria-label='Loading Spinner'
-                  data-testid='loader'
-                />
-              </div>
-            )}
-            {Wishlist.wishlist.map((item) => (
-              <ProductCard key={item._id} data={item} />
-            ))}
-          </div>
-        ) : (
-          <div className='emptyWishlist '>
-            <img
-              src='https://res.cloudinary.com/dytlgwywf/image/upload/v1710253047/wvgsjhush23todrat6pq.png'
-              width={400}
-              alt='emptyCart'
-            />
-            <p className='emptyText'>Your wishlist is empty</p>
-            <div className='flex justify-center'>
-              {Cookies.get(TOKEN_COOKIE) ? (
-                <Button navigation={'/store'} title={'Visit Store'} />
-              ) : (
-                <Button navigation={'/login'} title={'Login'} />
-              )}
-            </div>
-          </div>
-        )}
+  useEffect(() => {
+    if (signedIn) {
+      dispatch(getWishlist()).finally(() => setLoaded(true))
+    }
+  }, [dispatch, signedIn])
+
+  if (!loaded && items.length === 0) {
+    return (
+      <div className='wishlistMessage'>
+        <ClipLoader color='#52ab98' size={35} aria-label='Loading your wishlist' />
       </div>
-    </>
+    )
+  }
+
+  if (!signedIn || items.length === 0) {
+    return (
+      <div className='wishlistMessage'>
+        <img src='/images/illustrations/empty-wishlist.webp' width={240} height={192} alt='' />
+        <p className='wishlistMessageText'>
+          {signedIn ? 'Your wishlist is empty' : 'Log in to see your wishlist'}
+        </p>
+        <Button widthButton='200px' navigation={signedIn ? '/store' : '/login'} title={signedIn ? 'Visit Store' : 'Login'} />
+      </div>
+    )
+  }
+
+  return (
+    <section className='wishlistPage'>
+      <h1 className='wishlistHeading'>My Wishlist</h1>
+      <div className='wishlistGrid'>
+        {items.map((item) => (
+          <ProductCard key={item._id} data={item} />
+        ))}
+      </div>
+    </section>
   )
 }
+
 export default Wishlist
