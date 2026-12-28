@@ -1,9 +1,15 @@
 import React, { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
+import ClipLoader from 'react-spinners/ClipLoader'
+import Button from '../Button/Button'
 import { getOrder } from '../../services/Order/OrderAction'
-import { formatPrice, discountedUnitPrice } from '../../utils/price'
+import { formatPrice } from '../../utils/price'
+import { deliveryDate, formatDate } from '../../utils/date'
+import { lineOptions, linePrice, orderNumber, orderStatusLabel, orderTotal } from '../../utils/order'
 import './OrderDetail.css'
+
+const ORDERS_PATH = '/userprofile?tab=My Orders'
 
 function OrderDetail() {
   const { id } = useParams()
@@ -12,54 +18,84 @@ function OrderDetail() {
   useEffect(() => {
     Promise.resolve(dispatch(getOrder())).finally(() => setFetched(true))
   }, [dispatch])
-  const { loading, Order } = useSelector((state) => state.order)
+  const { Order } = useSelector((state) => state.order)
 
-  // 路由参数是 `${订单 id}-${订单行 id}`
-  const [orderId, lineId] = (id || '').split('-')
+  // Older links end in `-${line id}`; only the order id is needed.
+  const [orderId] = (id || '').split('-')
   const order = Array.isArray(Order) ? Order.find((item) => item._id === orderId) : undefined
-  const product = order?.products?.find((line) => line._id === lineId)
 
-  if (!product) {
+  if (!order) {
     return (
-      <div className='orderDetail'>
-        {fetched && !loading && <p className='text-center'>Order not found.</p>}
+      <div className='orderDetailMessage'>
+        {fetched ? (
+          <>
+            <p>We couldn&rsquo;t find this order.</p>
+            <Button widthButton='200px' navigation={ORDERS_PATH} title='View my orders' />
+          </>
+        ) : (
+          <ClipLoader color='#52ab98' size={35} aria-label='Loading your order' />
+        )}
       </div>
     )
   }
 
-  // 下单时的成交单价存在订单行里；老订单没有这个字段时才按商品当前价格算
-  const unitPrice = typeof product.price === 'number' ? product.price : discountedUnitPrice(product.product)
-  const address = product.address || {}
+  const address = order.products[0]?.address || {}
+  const total = formatPrice(orderTotal(order))
 
   return (
     <div className='orderDetail'>
-      <div className='orderDetailBox'>
-        <div className='delvieryAddress'>
-          <p className='deliveryAddressText'>Delivery address</p>
-          <p className='deliveryAddressName'>
-            {address.name}&nbsp;&nbsp;{address.mobile}
+      <Link to={ORDERS_PATH} className='orderDetailBack'>
+        &larr; My Orders
+      </Link>
+      <header className='orderDetailHeader'>
+        <h1>Order {orderNumber(order)}</h1>
+        <p>
+          Placed on {formatDate(order.createdAt)} &middot; {orderStatusLabel(order.orderStatus)}
+        </p>
+      </header>
+      <div className='orderDetailCards'>
+        <section className='orderDetailCard'>
+          <h2>Delivery address</h2>
+          <p className='orderDetailName'>{address.name}</p>
+          <p>
+            {[address.address, address.locality, address.city, address.state].filter(Boolean).join(', ')}{' '}
+            {address.pincode}
           </p>
-          <p className='deliveryAddressDetail'>
-            {[address.address, address.locality, address.city, address.state].filter(Boolean).join(', ')}
-          </p>
-          <p className='text-xs font-medium'>{address.pincode}</p>
-        </div>
-        <div className='orderDetailProductDetail'>
-          <img className='myOrderImage' src={product.product?.images?.[0]?.url} alt={product.product?.title || 'Product'} />
-
-          <div className='w-[35%]'>
-            <p className='orderProductName '>
-              {product.product
-                ? `${product.product.brand} ${product.product.title}`
-                : 'This product is no longer available'}
-            </p>
-            <p className='orderProductColor'>
-              Color: {product.color?.split('-')[0]}&nbsp;&nbsp;Size: {product.size}&nbsp;&nbsp;Quantity: {product.count}
-            </p>
-          </div>
-          <p className='flex flex-row items-center'>{formatPrice(unitPrice * product.count)}</p>
-        </div>
+          <p>{address.mobile}</p>
+        </section>
+        <section className='orderDetailCard'>
+          <h2>Payment and delivery</h2>
+          <p>Cash on delivery</p>
+          {order.orderStatus !== 'Cancelled' && <p>Delivery by {deliveryDate(order.createdAt)}</p>}
+        </section>
       </div>
+      <section className='orderDetailCard'>
+        <h2>Items</h2>
+        {order.products.map((line) => (
+          <div key={line._id} className='orderDetailLine'>
+            {line.product && <img src={line.product.images?.[0]?.url} alt='' />}
+            <div className='orderDetailLineInfo'>
+              {line.product ? (
+                <Link to={`/productdetail/${line.product._id}`} className='orderDetailName'>
+                  {line.product.title}
+                </Link>
+              ) : (
+                <p className='orderDetailName'>This product is no longer available</p>
+              )}
+              <p>{lineOptions(line)}</p>
+            </div>
+            <p className='orderDetailName orderDetailLinePrice'>{formatPrice(linePrice(line))}</p>
+          </div>
+        ))}
+        <p className='orderDetailRow'>
+          <span>Delivery</span>
+          <span>Free</span>
+        </p>
+        <p className='orderDetailRow orderDetailTotal'>
+          <span>Total</span>
+          <span>{total}</span>
+        </p>
+      </section>
     </div>
   )
 }
