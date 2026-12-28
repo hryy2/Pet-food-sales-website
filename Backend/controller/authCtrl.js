@@ -102,7 +102,6 @@ const forgotPasswordToken = asyncHandler(async (req, res) => {
     await user.save();
 
     const html = `
-    <img src="https://res.cloudinary.com/dytlgwywf/image/upload/v1712242872/fzwn8ubzt8ydxvnfj2cj.jpg" width="400" alt="secure" />
     <div style="font-size:22px">
       <b>Hey,</b>
       <b>Here's your one-time code to reset your Lovepet password: ${otp}</b>

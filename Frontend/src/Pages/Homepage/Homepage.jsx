@@ -1,149 +1,164 @@
-import React, { useState, useEffect } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import 'swiper/css';
-import 'swiper/css/navigation';
-import { Pagination, Navigation, Autoplay } from 'swiper/modules';
-import { getAllProduct } from '../../services/Products/ProductsActions';
-import { getCart } from '../../services/Cart/CartAction';
-import ProductCard from '../../Components/ProductCard/ProductCard';
-import { useNavigate } from 'react-router-dom';
-import './Homepage.css';
+import React, { useCallback, useEffect, useState } from 'react'
+import axios from 'axios'
+import { Link } from 'react-router-dom'
+import { Swiper, SwiperSlide } from 'swiper/react'
+import 'swiper/css'
+import 'swiper/css/navigation'
+import { Pagination, Navigation, Autoplay } from 'swiper/modules'
+import ProductCard from '../../Components/ProductCard/ProductCard'
+import { baseUrl } from '../../utils/baseUrl'
+import './Homepage.css'
 
-const Homepage = ({ searchResults }) => {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const [swiperRef, setSwiperRef] = useState(null);
-  const product = useSelector((state) => state.product.Product);
+const storeLink = (category) => `/store?category=${encodeURIComponent(category)}`
+
+// The artwork has no text in it (see Backend/scripts/generate-site-images.js),
+// so the headline stays readable at every screen size.
+const slides = [
+  {
+    art: 'dog-food',
+    title: 'Good food for good dogs',
+    text: 'Kibble, wet food and training treats for puppies, adults and seniors.',
+    action: 'Shop dog food',
+    category: 'Dog Food',
+  },
+  {
+    art: 'cat-food',
+    title: 'Dinner for picky cats',
+    text: 'Dry food, mousse and freeze-dried treats, from kitten to adult.',
+    action: 'Shop cat food',
+    category: 'Cat Food',
+  },
+  {
+    art: 'dog-toy',
+    title: 'Tug, chew, fetch, repeat',
+    text: 'Tough toys and puzzles that keep busy dogs entertained.',
+    action: 'Shop dog toys',
+    category: 'Dog Toy',
+  },
+  {
+    art: 'cat-toy',
+    title: 'Play time, any time',
+    text: 'Wands, tunnels and tracks for curious indoor cats.',
+    action: 'Shop cat toys',
+    category: 'Cat Toy',
+  },
+]
+
+// Must match CATEGORIES in Backend/scripts/seed-data.js.
+const categories = [
+  { name: 'Dog Food', image: '/images/dog-food-icon.png' },
+  { name: 'Cat Food', image: '/images/cat-food-icon.png' },
+  { name: 'Dog Toy', image: '/images/dog-toy-icon.png' },
+  { name: 'Cat Toy', image: '/images/cat-toy-icon.png' },
+]
+
+const Homepage = () => {
+  const [deals, setDeals] = useState({ status: 'loading', items: [] })
+
+  // Top Deals are the products with the biggest discount, so anything without
+  // a discount can never appear here.
+  const loadDeals = useCallback(async () => {
+    setDeals({ status: 'loading', items: [] })
+    try {
+      const response = await axios.get(`${baseUrl}/product`, {
+        params: { 'discount[gte]': 1, sort: '-discount,-createdAt' },
+      })
+      const items = (response.data?.data?.product || []).filter((item) => item.discount > 0)
+      setDeals({ status: 'ready', items })
+    } catch (err) {
+      setDeals({ status: 'error', items: [] })
+    }
+  }, [])
 
   useEffect(() => {
-    dispatch(getCart());
-    dispatch(getAllProduct());
-  }, [dispatch]);
-
-  const handleCategoryClick = (categoryName) => {
-    navigate(`/store?category=${encodeURIComponent(categoryName)}`);
-  };
+    loadDeals()
+  }, [loadDeals])
 
   return (
     <>
-      {/* 轮播图 */}
-      {/* <div className="w-full flex justify-center items-center bg-[#f2f2f2]"> */}
-        <div className="w-screen overflow-hidden bg-[#f2f2f2]">
-          <Swiper
-            slidesPerView={1}
-            loop={true}
-            autoplay={{ delay: 3000, disableOnInteraction: false }}
-            pagination={{ clickable: true }}
-            modules={[Pagination, Autoplay]}
-            className="mySwiper !m-0 !p-0 w-full max-w-[100vw]"
-          >
-            <SwiperSlide className="!w-full">
-              <img
-                src="/images/banner1.webp"
-                alt="Dog Food 1"
-                className="w-full h-full object-cover"
-              />
-            </SwiperSlide>
-            <SwiperSlide className="!w-full">
-              <img
-                src="/images/banner4.webp"
-                alt="Cat Food 1"
-                className="w-full h-full object-cover"
-              />
-            </SwiperSlide>
-            <SwiperSlide className="!w-full">
-              <img
-                src="/images/banner2.webp"
-                alt="Dog Food 2"
-                className="w-full h-full object-cover"
-              />
-            </SwiperSlide>
-            <SwiperSlide className="!w-full">
-              <img
-                src="/images/banner5.webp"
-                alt="Cat Food 2"
-                className="w-full h-full object-cover"
-              />
-            </SwiperSlide>
-            <SwiperSlide className="!w-full">
-              <img
-                src="/images/banner3.webp"
-                alt="Dog Food 3"
-                className="w-full h-full object-cover"
-              />
-            </SwiperSlide>
-          </Swiper>
-        </div>
-      {/* </div> */}
+      <Swiper
+        slidesPerView={1}
+        loop={true}
+        autoplay={{ delay: 5000, disableOnInteraction: false }}
+        pagination={{ clickable: true }}
+        modules={[Pagination, Autoplay]}
+        className='heroSwiper'
+      >
+        {slides.map((slide, index) => (
+          <SwiperSlide key={slide.art}>
+            <Link to={storeLink(slide.category)} className='heroSlide'>
+              <picture>
+                <source media='(max-width: 575px)' srcSet={`/images/banners/${slide.art}-mobile.webp`} />
+                <img src={`/images/banners/${slide.art}.webp`} alt='' className='heroArt' />
+              </picture>
+              <div className='heroText'>
+                {index === 0 ? (
+                  <h1 className='heroTitle'>{slide.title}</h1>
+                ) : (
+                  <h2 className='heroTitle'>{slide.title}</h2>
+                )}
+                <p className='heroLead'>{slide.text}</p>
+                <span className='heroAction'>{slide.action}</span>
+              </div>
+            </Link>
+          </SwiperSlide>
+        ))}
+      </Swiper>
 
-      {/* 分类按钮区域 */}
-      <div className="bg-white py-6">
-        <div className="max-w-[1440px] mx-auto flex flex-wrap justify-around px-4 gap-y-6">
-          {[
-            { name: 'Dog Food', image: '/images/dog-food-icon.png' },
-            { name: 'Cat Food', image: '/images/cat-food-icon.png' },
-            { name: 'Dog Toy', image: '/images/dog-toy-icon.png' },
-            { name: 'Cat Toy', image: '/images/cat-toy-icon.png' },
-          ].map((category) => (
-            <div
-              key={category.name}
-              onClick={() => handleCategoryClick(category.name)}
-              className="category-button flex items-center justify-center bg-white rounded-lg shadow-md cursor-pointer transition-all duration-300 ease-in-out hover:shadow-lg hover:scale-105 p-3 h-20"
-            >
-              <img src={category.image} alt={category.name} className="w-8 h-8 mr-3" />
-              <span className="text-sm font-medium text-gray-800">{category.name}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <nav className='categoryGrid' aria-label='Shop by category'>
+        {categories.map((category) => (
+          <Link key={category.name} to={storeLink(category.name)} className='category-button'>
+            <img src={category.image} alt='' />
+            <span>{category.name}</span>
+          </Link>
+        ))}
+      </nav>
 
-      {/* 搜索结果区域：只在有搜索结果时显示 */}
-      {searchResults?.length > 0 && (
-        <div className="py-10 px-4 max-w-[1440px] mx-auto">
-          <h2 className="text-2xl font-bold mb-4 text-gray-800">Search Result</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {searchResults.map((product) => (
-              <ProductCard key={product._id} data={product} />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 产品区 - Top Deals */}
-      {product?.data?.product && (
-        <section className="py-10 px-4 bg-[#f9f9f9]">
-          <div className="max-w-[1440px] mx-auto">
-            <h2 className="text-2xl font-bold mb-6 text-gray-800 text-center md:text-left">Top Deals</h2>
-            <Swiper
-              onSwiper={setSwiperRef}
-              centeredSlides={true}
-              centeredSlidesBounds={true}
-              breakpoints={{
-                320: { slidesPerView: 1 },
-                480: { slidesPerView: 2 },
-                768: { slidesPerView: 3 },
-                1024: { slidesPerView: 4 },
-                1300: { slidesPerView: 5 },
-              }}
-              navigation={true}
-              modules={[Pagination, Navigation]}
-              className="mySwiper"
-            >
-              {product.data.product.map(
-                (item) =>
-                  item.tags?.length > 0 && (
-                    <SwiperSlide key={item._id}>
-                      <ProductCard data={item} />
-                    </SwiperSlide>
-                  )
-              )}
-            </Swiper>
+      {!(deals.status === 'ready' && deals.items.length === 0) && (
+        <section className='topDeals'>
+          <div className='topDealsInner'>
+            <h2 className='topDealsHeading'>Top Deals</h2>
+            {deals.status === 'error' && (
+              <p className='topDealsMessage'>
+                We could not load today&apos;s deals.{' '}
+                <button type='button' className='topDealsRetry' onClick={loadDeals}>
+                  Try again
+                </button>
+              </p>
+            )}
+            {deals.status === 'loading' && (
+              <div className='dealSkeletons' role='status' aria-label='Loading deals'>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <div key={n} className='dealSkeleton' />
+                ))}
+              </div>
+            )}
+            {deals.status === 'ready' && (
+              <Swiper
+                spaceBetween={16}
+                breakpoints={{
+                  0: { slidesPerView: 1.5 },
+                  480: { slidesPerView: 2.3 },
+                  768: { slidesPerView: 3 },
+                  1024: { slidesPerView: 4 },
+                  1300: { slidesPerView: 5 },
+                }}
+                navigation={true}
+                modules={[Navigation]}
+                className='dealsSwiper'
+              >
+                {deals.items.map((item) => (
+                  <SwiperSlide key={item._id}>
+                    <ProductCard data={item} />
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            )}
           </div>
         </section>
       )}
     </>
-  );
-};
+  )
+}
 
-export default Homepage;
+export default Homepage
