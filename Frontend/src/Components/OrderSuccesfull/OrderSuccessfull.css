@@ -1,26 +1,48 @@
-.orderSuccess{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 70vh;
+.orderSuccess {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 65vh;
+  padding: 24px 16px;
 }
-.successBox{
-    width: 350px;
-    box-shadow: 0px 5px 5px 0px rgba(0, 0, 0, 0.3);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 10px;
+
+.successBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 380px;
+  padding: 28px 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  text-align: center;
 }
-.orderSuccessImg{
-    width: 150px;
+
+.orderSuccessImg {
+  width: 140px;
 }
-.orderSuccessText{
-    color: var(--iconColor);
+
+.orderSuccessText {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
 }
-.orderThankText{
-    color: var(--lightGrey);
-    font-size: 14px;
-    margin-bottom: 20px;
+
+.orderThankText {
+  margin-bottom: 8px;
+  color: #6b7280;
+}
+
+.successBox button {
+  padding: 10px 16px;
+}
+
+.orderSuccessLink {
+  font-size: 14px;
+  color: #2b6777;
+}
+
+.orderSuccessLink:hover {
+  text-decoration: underline;
 }

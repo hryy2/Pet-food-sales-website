@@ -1,31 +1,34 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import './MyOrder.css'
 import { useDispatch, useSelector } from 'react-redux'
-import { getOrder } from '../../services/Order/OrderAction'
-import { formatPrice, discountedUnitPrice } from '../../utils/price'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import ReactStars from 'react-rating-stars-component'
+import { toast } from 'react-toastify'
+import ClipLoader from 'react-spinners/ClipLoader'
+import Button from '../Button/Button'
+import { getOrder } from '../../services/Order/OrderAction'
 import { userDetail } from '../../services/Authentication/authAction'
 import { postRating } from '../../services/Rating/RatingAction'
-import { toast } from 'react-toastify'
-
-// 下单时的成交单价存在订单行里；老订单没有这个字段时才按商品当前价格算
-const linePrice = (line) =>
-  typeof line.price === 'number' ? line.price * line.count : discountedUnitPrice(line.product) * line.count
+import { formatPrice } from '../../utils/price'
+import { formatDate } from '../../utils/date'
+import { lineOptions, linePrice, orderNumber, orderStatusLabel, orderTotal } from '../../utils/order'
 
 function MyOrder() {
   const dispatch = useDispatch()
-  const navigate = useNavigate()
+  const [fetched, setFetched] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    dispatch(getOrder())
+    Promise.resolve(dispatch(getOrder())).then((error) => {
+      setFailed(Boolean(error))
+      setFetched(true)
+    })
     dispatch(userDetail())
   }, [dispatch])
 
-  const user = useSelector((state) => state.auth)
-  const { userInformation } = user
-  const orderState = useSelector((state) => state.order)
-  const { Order } = orderState
+  const { userInformation } = useSelector((state) => state.auth)
+  const { Order } = useSelector((state) => state.order)
+  const orders = Array.isArray(Order) ? Order : []
 
   // 后端只接受 1-5 的整数星级
   const rateProduct = async (prodId, star) => {
@@ -38,74 +41,84 @@ function MyOrder() {
     await dispatch(getOrder())
   }
 
+  if (orders.length === 0) {
+    return (
+      <div className='myOrders'>
+        <h2 className='myOrdersHeading'>My Orders</h2>
+        <div className='myOrdersMessage'>
+          {fetched ? (
+            <>
+              <p>
+                {failed
+                  ? 'We couldn\u2019t load your orders. Please refresh the page.'
+                  : 'You haven\u2019t placed any orders yet.'}
+              </p>
+              <Button widthButton='200px' navigation='/store' title='Shop Now' />
+            </>
+          ) : (
+            <ClipLoader color='#52ab98' size={35} aria-label='Loading your orders' />
+          )}
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className='myOrderBox'>
-      {Order && Order.length > 0 ? (
-        Order.map((item) =>
-          item.products.map((product) => {
-            const myRating = product.product?.ratings?.find(
-              (rating) => rating.postedBy === userInformation?._id
-            )
+    <div className='myOrders'>
+      <h2 className='myOrdersHeading'>My Orders</h2>
+      {orders.map((order) => (
+        <article key={order._id} className='orderCard'>
+          <header className='orderCardHeader'>
+            <div>
+              <p className='orderCardNumber'>Order {orderNumber(order)}</p>
+              <p className='orderCardDate'>Placed on {formatDate(order.createdAt)}</p>
+            </div>
+            <span className={order.orderStatus === 'Cancelled' ? 'orderStatus cancelled' : 'orderStatus'}>
+              {orderStatusLabel(order.orderStatus)}
+            </span>
+          </header>
+          {order.products.map((line) => {
+            const product = line.product
+            const myRating = product?.ratings?.find((rating) => rating.postedBy === userInformation?._id)
             return (
-              <div key={`${item._id}-${product._id}`} className='orderBox'>
-                <img
-                  className='myOrderImage'
-                  src={product.product?.images?.[0]?.url}
-                  alt={product.product?.title || 'Product'}
-                />
-                <div className='orderProductDetail'>
-                  <div className='productInfo'>
-                    <p
-                      onClick={() => navigate(`/order-detail/${item._id}-${product._id}`)}
-                      className='orderProductName'
-                    >
-                      {product.product
-                        ? `${product.product.brand} ${product.product.title}`
-                        : 'This product is no longer available'}
-                    </p>
-                    <p className='orderProductDetails'>
-                      Color: {product.color?.split('-')[0]} | Size: {product.size} | Quantity: {product.count}
-                    </p>
-                  </div>
-
-                  <div className='ratingAndPrice'>
-                    {product.product &&
-                      (myRating ? (
-                        <ReactStars
-                          key='rated'
-                          edit={false}
-                          count={5}
-                          value={myRating.star}
-                          size={20}
-                          activeColor='#FFA534'
-                        />
-                      ) : (
-                        <ReactStars
-                          key='unrated'
-                          edit={true}
-                          count={5}
-                          value={0}
-                          onChange={(newValue) => rateProduct(product.product._id, newValue)}
-                          size={20}
-                          activeColor='#FFA534'
-                        />
-                      ))}
-                    <p className='orderPrice'>{formatPrice(linePrice(product))}</p>
-                  </div>
-
-                  <div className={`orderStatus ${item.orderStatus === 'Cancelled' ? 'cancelled' : ''}`}>
-                    {item.orderStatus}
-                  </div>
+              <div key={line._id} className='orderLine'>
+                {product && <img src={product.images?.[0]?.url} alt='' />}
+                <div className='orderLineInfo'>
+                  {product ? (
+                    <Link to={`/productdetail/${product._id}`} className='orderLineTitle'>
+                      {product.title}
+                    </Link>
+                  ) : (
+                    <p className='orderLineTitle'>This product is no longer available</p>
+                  )}
+                  <p className='orderLineOptions'>{lineOptions(line)}</p>
+                  {product && (
+                    <div className='orderLineRating'>
+                      {myRating ? 'Your rating' : 'Rate this product'}
+                      <ReactStars
+                        key={myRating ? 'rated' : 'unrated'}
+                        edit={!myRating}
+                        count={5}
+                        value={myRating?.star || 0}
+                        onChange={(star) => rateProduct(product._id, star)}
+                        size={20}
+                        activeColor='#FFA534'
+                      />
+                    </div>
+                  )}
                 </div>
+                <p className='orderLinePrice'>{formatPrice(linePrice(line))}</p>
               </div>
             )
-          })
-        )
-      ) : (
-        <div className='noOrdersMessage'>
-          <p>You haven't placed any order yet!</p>
-        </div>
-      )}
+          })}
+          <footer className='orderCardFooter'>
+            <Link to={`/order-detail/${order._id}`}>View order details</Link>
+            <p>
+              Total <strong>{formatPrice(orderTotal(order))}</strong>
+            </p>
+          </footer>
+        </article>
+      ))}
     </div>
   )
 }
