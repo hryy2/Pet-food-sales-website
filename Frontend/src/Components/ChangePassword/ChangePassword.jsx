@@ -1,116 +1,81 @@
+import '../AuthForm/AuthForm.css'
 import './ChangePassword.css'
-import Button from '../Button/Button'
-import { FaEyeSlash, FaEye } from 'react-icons/fa'
-import { useState, useEffect } from 'react'
-import { toast } from 'react-toastify'
-import { useSelector, useDispatch } from 'react-redux'
-import { updatePassword } from '../../services/Authentication/authAction'
-import ClipLoader from 'react-spinners/ClipLoader'
+import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+import { toast } from 'react-toastify'
+import Cookies from 'js-cookie'
+import Button from '../Button/Button'
+import { AuthField } from '../AuthForm/AuthForm'
+import { updatePassword } from '../../services/Authentication/authAction'
+import { logout } from '../../store/Store'
 
 const ChangePassword = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
-  const user = useSelector((state) => state.auth)
-  const { loading, isLoginSuccess, userInformation, error } = user
-  const [passwords, setPasswords] = useState({ newPassword: '', currentPassword: '' })
+  const email = useSelector((state) => state.auth.userInformation?.email)
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [showCurrPswrd, setShowCurrPswrd] = useState(true)
-  const [showNewPswrd, setShowNewPswrd] = useState(true)
-  const [showCnfNewPswrd, setShowCnfNewPNew] = useState(true)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  const handleChange = (e, fieldName) => {
-    setPasswords((prevState) => ({
-      ...prevState,
-      [fieldName]: e.target.value,
-    }))
-  }
-
-  const update = async () => {
-    navigate('?tab=Change%20Password')
-    if (passwords.newPassword !== confirmPassword) {
-      toast.error('New Password does not match')
-    } else if (passwords.newPassword.length < 8) {
-      toast.error('Password must have at least 8 characters')
-    } else {
-      await dispatch(updatePassword(passwords))
+  const update = async (event) => {
+    event.preventDefault()
+    if (busy) return
+    const problem =
+      (!currentPassword && 'Please enter your current password.') ||
+      (newPassword.length < 8 && 'Your new password needs at least 8 characters.') ||
+      (newPassword !== confirmPassword && 'The new passwords do not match.') ||
+      ''
+    setError(problem)
+    if (problem) return
+    setBusy(true)
+    const failure = await dispatch(updatePassword({ currentPassword, newPassword }))
+    setBusy(false)
+    if (failure) {
+      setError(failure.message || 'Could not update your password')
+      return
     }
+    // The server rejects every token issued before the change, this one included.
+    Cookies.remove('LovepetUserToken')
+    navigate('/login', { replace: true, state: { email } })
+    dispatch(logout())
+    toast.success('Password updated. Please log in again.')
   }
-
-  useEffect(() => {
-    if (isLoginSuccess) {
-      toast.success('Password updated successfully')
-    } else if (error) {
-      toast.error('Check Current Password')
-    }
-  }, [isLoginSuccess, error])
 
   return (
-    <div className='change-password-wrapper'>
-      <div className='change-password-card'>
-        {loading && (
-          <div className='loader'>
-            <ClipLoader color='#52ab98' loading={loading} size={25} />
-          </div>
-        )}
-        <h2 className='title'>Change Password</h2>
-
-        {/* Current Password */}
-        <div className='form-group'>
-          <label className='form-label'>Current Password</label>
-          <div className='form-input-wrapper'>
-            <input
-              type={showCurrPswrd ? 'password' : 'text'}
-              placeholder='Enter current password'
-              value={passwords.currentPassword}
-              onChange={(e) => handleChange(e, 'currentPassword')}
-              className='form-input'
-            />
-            <span onClick={() => setShowCurrPswrd(!showCurrPswrd)} className='toggle-visibility'>
-              {showCurrPswrd ? <FaEyeSlash /> : <FaEye />}
-            </span>
-          </div>
-        </div>
-
-        {/* New Password */}
-        <div className='form-group'>
-          <label className='form-label'>New Password</label>
-          <div className='form-input-wrapper'>
-            <input
-              type={showNewPswrd ? 'password' : 'text'}
-              placeholder='Enter new password'
-              value={passwords.newPassword}
-              onChange={(e) => handleChange(e, 'newPassword')}
-              className='form-input'
-            />
-            <span onClick={() => setShowNewPswrd(!showNewPswrd)} className='toggle-visibility'>
-              {showNewPswrd ? <FaEyeSlash /> : <FaEye />}
-            </span>
-          </div>
-        </div>
-
-        {/* Confirm Password */}
-        <div className='form-group'>
-          <label className='form-label'>Confirm New Password</label>
-          <div className='form-input-wrapper'>
-            <input
-              type={showCnfNewPswrd ? 'password' : 'text'}
-              placeholder='Re-enter new password'
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className='form-input'
-            />
-            <span onClick={() => setShowCnfNewPNew(!showCnfNewPswrd)} className='toggle-visibility'>
-              {showCnfNewPswrd ? <FaEyeSlash /> : <FaEye />}
-            </span>
-          </div>
-        </div>
-
-        <div className='update-button-wrapper' onClick={update}>
-          <Button title='Update Password' />
-        </div>
-      </div>
-    </div>
+    <form className='changePasswordForm authCard' onSubmit={update}>
+      <h2 className='accountHeading'>Change Password</h2>
+      {error && (
+        <p className='authError' role='alert'>
+          {error}
+        </p>
+      )}
+      <AuthField
+        label='Current password'
+        type='password'
+        autoComplete='current-password'
+        value={currentPassword}
+        onChange={(e) => setCurrentPassword(e.target.value)}
+      />
+      <AuthField
+        label='New password'
+        type='password'
+        autoComplete='new-password'
+        placeholder='At least 8 characters'
+        value={newPassword}
+        onChange={(e) => setNewPassword(e.target.value)}
+      />
+      <AuthField
+        label='Confirm new password'
+        type='password'
+        autoComplete='new-password'
+        value={confirmPassword}
+        onChange={(e) => setConfirmPassword(e.target.value)}
+      />
+      <Button type='submit' className='authSubmit' title={busy ? 'Please wait…' : 'Update Password'} disabled={busy} />
+    </form>
   )
 }
 

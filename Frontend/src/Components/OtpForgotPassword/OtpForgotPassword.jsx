@@ -1,10 +1,9 @@
-import './OtpForgotPassword.css'
 import Button from '../Button/Button'
+import { AuthCard } from '../AuthForm/AuthForm'
 import { useDispatch, useSelector } from 'react-redux'
 import OTPInput from 'react-otp-input'
 import { toast } from 'react-toastify'
-import { useState } from 'react'
-import ClipLoader from 'react-spinners/ClipLoader'
+import React, { useState } from 'react'
 import {
   resetVerifcationState,
   sendOtpForgotPassword,
@@ -53,43 +52,40 @@ const OtpForgotPassword = ({ email, onDone }) => {
   }
 
   return (
-    <div className='otpPage w-[screen] min-h-[74vh]'>
-      <div className='otpCard'>
-        <div className='otpHead'>
-          <p>Verify with OTP</p>
-        </div>
-        <p className='sentto'>If an account exists for {email}, a code has been sent to it.</p>
-        {loading && <ClipLoader color={'#52ab98'} loading={loading} size={25} />}
-        <div className='otp'>
-          <OTPInput
-            value={otp}
-            onChange={setOtp}
-            numInputs={6}
-            inputType='tel'
-            renderSeparator={<span></span>}
-            renderInput={(props) => <input {...props} />}
-            inputStyle={{
-              textAlign: 'center',
-              height: '40px',
-              border: '1px solid var(--primary)',
-              backgroundColor: 'white',
-              margin: '0px 15px',
-              fontSize: '18px',
-              width: '40px',
-            }}
-          />
-        </div>
-        <div onClick={verifyOTP} className='LoginButton'>
-          <Button title='Verify' widthButton={'270px'} />
-        </div>
-        <p onClick={resend} className='newMember'>
-          Not received your code? <span className='join'>Resend</span>
-        </p>
-        <p onClick={finish} className='newMember'>
-          <span className='join'>Back to sign in</span>
-        </p>
-      </div>
-    </div>
+    <AuthCard
+      title='Enter Your Code'
+      onSubmit={(event) => {
+        event.preventDefault()
+        verifyOTP()
+      }}
+    >
+      <p className='authHint'>
+        If this email has an account, we have sent it a 6-digit code:
+        <br />
+        <strong>{email}</strong>
+      </p>
+      <OTPInput
+        value={otp}
+        onChange={setOtp}
+        numInputs={6}
+        inputType='tel'
+        shouldAutoFocus
+        containerStyle='authOtp'
+        renderInput={(props, index) => <input {...props} aria-label={`Digit ${index + 1}`} />}
+      />
+      <Button type='submit' className='authSubmit' title={loading ? 'Please wait…' : 'Verify'} disabled={loading} />
+      <p className='authFooter'>
+        Didn&rsquo;t get your code?{' '}
+        <button type='button' className='authLink' onClick={resend} disabled={loading}>
+          Send a new one
+        </button>
+      </p>
+      <p className='authFooter'>
+        <button type='button' className='authLink' onClick={finish}>
+          Back to sign in
+        </button>
+      </p>
+    </AuthCard>
   )
 }
 
