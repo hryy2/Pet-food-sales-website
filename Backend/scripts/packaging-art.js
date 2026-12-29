@@ -1,5 +1,5 @@
 // Shared drawing helpers for the generated packaging artwork, used by
-// generate-product-images.js and generate-site-images.js.
+// generate-product-images.js, generate-site-images.js and generate-icons.js.
 
 // One colour scheme per brand so a brand's products look like a range.
 const BRAND_THEME = {

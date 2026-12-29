@@ -11,7 +11,7 @@
 .notFoundArt {
   width: 100%;
   max-width: 380px;
-  aspect-ratio: 1;
+  aspect-ratio: 600 / 320;
 }
 
 .notFound h1 {

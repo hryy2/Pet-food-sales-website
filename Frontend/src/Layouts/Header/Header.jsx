@@ -1,5 +1,4 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import logo from '../../assets/images/logo.png'
 import './Header.css'
 import { useState, useEffect, useRef } from 'react'
 import { RiSearchLine, RiMenuLine, RiCloseLine } from 'react-icons/ri'
@@ -96,7 +95,7 @@ const Header = () => {
         <div className='justify-between block p-4 md:p-4 md:flex first'>
           <div className='flex flex-wrap items-center md:w-full box'>
             <Link to='/' className='flex items-center box1'>
-              <img className='inline h-6 md:h-8 logo' src={logo} alt='' />
+              <img className='inline h-6 md:h-8 logo' src='/images/icons/logo.svg' alt='' />
               <span className='name'>
                 <b>Lovepet</b>
               </span>
@@ -146,11 +145,11 @@ const Header = () => {
             <div className='flex-col items-end justify-end flex-1 md:flex-none order-1 md:flex md:order-3 box3'>
               <div className='flex justify-end gap-1 md:gap-1 items-center pr-2'>
                 <Link to='/wishlist' className='header-icon-group' aria-label='Wishlist'>
-                  <img src='/images/wishlist.png' alt='' className='icon' />
+                  <img src='/images/icons/wishlist.svg' alt='' className='icon' />
                   <span className='icon-text'>Wishlist</span>
                 </Link>
                 <Link to='/cart' className='header-icon-group' aria-label='Cart'>
-                  <img src='/images/cart2.png' alt='' className='icon' />
+                  <img src='/images/icons/cart.svg' alt='' className='icon' />
                   {cart?.products?.length > 0 && token && (
                     <span className='cart-badge'>{cart.products.length}</span>
                   )}
@@ -161,7 +160,7 @@ const Header = () => {
                   className='header-icon-group'
                   aria-label={token ? 'Profile' : 'Login'}
                 >
-                  <img src='/images/user.png' alt='' className='icon' />
+                  <img src='/images/icons/user.svg' alt='' className='icon' />
                   <span className='icon-text'>{token ? 'Profile' : 'Login'}</span>
                 </Link>
                 {/* 移动端菜单按钮 */}
