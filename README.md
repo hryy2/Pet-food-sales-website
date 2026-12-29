@@ -5,7 +5,7 @@
 ## Overview
 Lovepet is a responsive online store for pet food built with the MERN stack (MongoDB, Express, React, Node.js). Customers can browse and search products, keep a wishlist, manage a cart and delivery addresses, place cash-on-delivery orders, rate products and reset a forgotten password with an emailed one-time code.
 
-I took over this project as an existing codebase. After reviewing it, I fixed the security and logic problems I found (missing authentication and authorization, mass assignment, IDOR, leaked password hashes, client-controlled order totals, a password-hashing bug that locked users out, insecure OTPs and more), added an automated test suite and made it deployable from environment variables. The `fix/security-hardening` pull request lists every change.
+The project went through a full security and logic review. It fixed missing authentication and authorization, mass assignment, IDOR, leaked password hashes, client-controlled order totals, a password-hashing bug that locked users out, insecure OTPs and more. An automated test suite covers the fixes, and all deployment settings come from environment variables. The `fix/security-hardening` pull request lists every change.
 
 ## Live Demo
 Frontend: [https://pet-frontend-phi.vercel.app](https://pet-frontend-phi.vercel.app/)

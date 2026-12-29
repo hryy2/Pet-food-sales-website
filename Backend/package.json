@@ -9,7 +9,6 @@
     "test": "jest --runInBand",
     "seed": "node scripts/seed.js"
   },
-  "author": "vishal Gupta",
   "license": "ISC",
   "dependencies": {
     "bcrypt": "^5.1.1",
