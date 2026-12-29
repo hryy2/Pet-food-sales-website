@@ -6,7 +6,6 @@ import store from '../src/store/Store'
 import App from '../src/App'
 
 jest.mock('axios', () => ({ get: jest.fn(() => Promise.resolve({ data: [] })) }))
-jest.mock('react-lottie', () => () => null)
 jest.mock('swiper/react', () => ({
   Swiper: ({ children }) => <div>{children}</div>,
   SwiperSlide: ({ children }) => <div>{children}</div>,

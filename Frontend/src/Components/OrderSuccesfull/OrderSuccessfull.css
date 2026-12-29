@@ -20,7 +20,29 @@
 }
 
 .orderSuccessImg {
-  width: 140px;
+  width: 120px;
+  height: 120px;
+  animation: orderSuccessPop 0.5s ease-out;
+}
+
+@keyframes orderSuccessPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orderSuccessImg {
+    animation: none;
+  }
 }
 
 .orderSuccessText {

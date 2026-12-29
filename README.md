@@ -43,7 +43,7 @@ Backend/
   middlewares/      authMiddleware (authMiddleware + isAdmin), error handler, uploads, rate limit
   models/           Mongoose schemas
   routes/           /api/user, /api/product, /api/productCategory, /api/brand, /api/enquiry
-  scripts/          seed.js (demo data), generate-product-images.js, migrations
+  scripts/          seed.js (demo data), scripts that draw the product images, banners and icons, migrations
   tests/            API tests against an in-memory MongoDB
 Frontend/
   src/services/     Redux actions/reducers per feature
@@ -110,7 +110,7 @@ db.users.updateOne({ email: "you@example.com" }, { $set: { role: "admin" } })
 - five made-up brands (Barkwell, Purrfield, Snoutsy, Tuftly, Mewdle);
 - 24 made-up products, six per category, priced in NZ$, some discounted, with sizes, colours and stock.
 
-Product images are generated packaging illustrations (no real product photos) in `Frontend/public/images/products/`; products reference them as `/images/products/<name>.webp`, so they are served by the frontend. To regenerate them after changing `scripts/seed-data.js`, run `node scripts/generate-product-images.js` in `Backend/`.
+Product images are generated packaging illustrations (no real product photos) in `Frontend/public/images/products/`; products reference them as `/images/products/<name>.webp`, so they are served by the frontend. To regenerate them after changing `scripts/seed-data.js`, run `node scripts/generate-product-images.js` in `Backend/`. The logo and icons come from `generate-icons.js`, the banners and other illustrations from `generate-site-images.js`.
 
 How the script behaves:
 

@@ -4,8 +4,6 @@ import App from './App'
 import store from './store/Store'
 import React from 'react'
 
-// Mock Lottie component to prevent errors during testing
-jest.mock('react-lottie', () => () => <div>Mocked Lottie Component</div>)
 // Swiper's ESM modules are mapped to stubs in jest.config.js; render slides as plain divs.
 jest.mock('swiper/react', () => ({
   Swiper: ({ children }) => <div>{children}</div>,
