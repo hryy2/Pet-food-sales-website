@@ -46,10 +46,10 @@ const slides = [
 
 // Must match CATEGORIES in Backend/scripts/seed-data.js.
 const categories = [
-  { name: 'Dog Food', image: '/images/dog-food-icon.png' },
-  { name: 'Cat Food', image: '/images/cat-food-icon.png' },
-  { name: 'Dog Toy', image: '/images/dog-toy-icon.png' },
-  { name: 'Cat Toy', image: '/images/cat-toy-icon.png' },
+  { name: 'Dog Food', image: '/images/icons/dog-food.svg' },
+  { name: 'Cat Food', image: '/images/icons/cat-food.svg' },
+  { name: 'Dog Toy', image: '/images/icons/dog-toy.svg' },
+  { name: 'Cat Toy', image: '/images/icons/cat-toy.svg' },
 ]
 
 const Homepage = () => {

@@ -2,13 +2,12 @@ import './AuthForm.css'
 import React, { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FaEye, FaEyeSlash } from 'react-icons/fa'
-import logo from '../../assets/images/logo.png'
 
 // The card shared by login, sign up and the password-reset steps.
 export const AuthCard = ({ title, error, children, onSubmit }) => (
   <div className='authPage'>
     <Link to='/' className='authBrand' aria-label='Lovepet home'>
-      <img src={logo} alt='' />
+      <img src='/images/icons/logo.svg' alt='' />
       Lovepet
     </Link>
     <form className='authCard' onSubmit={onSubmit}>

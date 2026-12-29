@@ -2,7 +2,7 @@
 //   Frontend/public/images/banners/      homepage carousel (wide + mobile crop)
 //   Frontend/public/images/illustrations/ empty states and the default avatar
 //   Frontend/public/images/og-image.png   preview shown when the link is shared
-//   Frontend/public/logo192.png, logo512.png  app icons, from the site logo
+// The logo and icons are drawn by generate-icons.js.
 // The images are committed, so this only needs to run again after a change:
 //
 //   node scripts/generate-site-images.js
@@ -172,16 +172,6 @@ const webp = (source) => sharp(Buffer.from(source)).webp({ quality: 82, effort: 
   );
   for (const [name, source] of Object.entries(ILLUSTRATIONS)) {
     await write(path.join(PUBLIC, "images", "illustrations", `${name}.webp`), webp(source));
-  }
-  const logo = path.join(FRONTEND, "src", "assets", "images", "logo.png");
-  for (const size of [192, 512]) {
-    const inner = Math.round(size * 0.8);
-    await write(
-      path.join(PUBLIC, `logo${size}.png`),
-      sharp({ create: { width: size, height: size, channels: 4, background: "#002855" } })
-        .composite([{ input: await sharp(logo).resize(inner, inner).toBuffer() }])
-        .png({ compressionLevel: 9 })
-    );
   }
 })().catch((err) => {
   console.error(err);
