@@ -31,7 +31,7 @@ The brands, products and pictures are made up; the pictures are drawn by scripts
 | Frontend | React 18, Redux (thunk), React Router 6, Tailwind CSS, Axios |
 | Backend  | Node.js, Express 4, Mongoose 7, JWT, bcrypt, Nodemailer, Cloudinary, Multer + Sharp |
 | Testing  | Jest, Supertest, mongodb-memory-server (backend); Jest + Testing Library (frontend) |
-| CI/CD    | GitHub Actions (tests + build), Jenkins webhook deployment |
+| CI       | GitHub Actions (tests + build) |
 
 ## Project Structure
 
