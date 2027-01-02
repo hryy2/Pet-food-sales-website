@@ -1,6 +1,7 @@
 import { baseUrl } from '../../utils/baseUrl'
 import axios from 'axios'
 import { Config } from '../../utils/AxiosConfig'
+import { errorFrom } from '../../utils/apiError'
 export const getProductRqst = () => ({
   type: 'GET_PRODUCT_REQUEST',
 })
@@ -49,72 +50,46 @@ export const getProduct = (filter) => async (dispatch) => {
   try {
     const response = await axios.get(`${baseUrl}/product${filterParam}`, Config())
     if (response && request === latestProductRequest) {
-      await dispatch(getProductSuccess(response.data))
+      dispatch(getProductSuccess(response.data))
       setTimeout(() => {
         dispatch(resetProductState())
       }, 1000)
     }
   } catch (err) {
     if (request !== latestProductRequest) return
-    dispatch(getProductFailure((err.response?.data || { message: 'Network error, please try again' })))
-    return (err.response?.data || { message: 'Network error, please try again' })
+    dispatch(getProductFailure(errorFrom(err)))
+    return errorFrom(err)
   }
 }
-export const getAllProduct = () => async (dispatch) => {
-  dispatch(getProductRqst())
-  try {
-    const response = await axios.get(`${baseUrl}/product`, Config())
-
-    if (response) {
-      await dispatch(getProductSuccess(response.data))
-      setTimeout(() => {
-        dispatch(resetProductState())
-      }, 1000)
-    }
-  } catch (err) {
-    
-    dispatch(getProductFailure((err.response?.data || { message: 'Network error, please try again' })))
-    return (err.response?.data || { message: 'Network error, please try again' })
-  }
-}
-
 export const getProductById = (id) => async (dispatch) => {
-  // 检查 ID 是否有效
-  if (!id || id === 'undefined') {
-    console.error("Invalid product ID:", id); // 输出错误信息
-    return dispatch(getProductByIdFailure("Invalid product ID")); // Dispatch 失败 action
-  }
-
-  dispatch(getProductByIdRqst());  // 发起请求
-
+  dispatch(getProductByIdRqst())
   try {
-    const response = await axios.get(`${baseUrl}/product/id/${id}`, Config());  // 使用有效的 id 请求
-
-    if (response) {
-      await dispatch(getProductByIdSuccess(response.data)); // 请求成功，保存数据
-      setTimeout(() => {
-        dispatch(resetProductState()); // 重置状态
-      }, 1000);
-    }
+    const response = await axios.get(`${baseUrl}/product/id/${id}`, Config())
+    dispatch(getProductByIdSuccess(response.data))
+    setTimeout(() => {
+      dispatch(resetProductState())
+    }, 1000)
   } catch (err) {
-    dispatch(getProductByIdFailure(err.response?.data || "Something went wrong"));  // 请求失败，处理错误
-    return err.response?.data;
+    const error = errorFrom(err)
+    dispatch(getProductByIdFailure(error))
+    // 400 (malformed id) and 404 mean there is no such product; anything else may work on a retry.
+    return { ...error, notFound: [400, 404].includes(err.response?.status) }
   }
-};
+}
 
 export const addProductInWishlist = (prodId) => async (dispatch) => {
   dispatch(addProductInWishlistRqst())
   try {
     const response = await axios.put(`${baseUrl}/product/wishlist/`, { prodId }, Config())
     if (response) {
-      await dispatch(addProductInWishlistSuccess(response.data))
+      dispatch(addProductInWishlistSuccess(response.data))
       setTimeout(() => {
         dispatch(resetProductState())
       }, 1000)
     }
   } catch (err) {
   
-    dispatch(addProductInWishlistFailure((err.response?.data || { message: 'Network error, please try again' })))
-    return (err.response?.data || { message: 'Network error, please try again' })
+    dispatch(addProductInWishlistFailure(errorFrom(err)))
+    return errorFrom(err)
   }
 }

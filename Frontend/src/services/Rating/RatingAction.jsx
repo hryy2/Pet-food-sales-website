@@ -1,6 +1,7 @@
 import { baseUrl } from '../../utils/baseUrl'
 import axios from 'axios'
 import { Config } from '../../utils/AxiosConfig'
+import { errorFrom } from '../../utils/apiError'
 export const postRatingRqst = () => ({
   type: 'POST_RATING_REQUEST',
 })
@@ -22,14 +23,14 @@ export const postRating = (data) => async (dispatch) => {
     const response = await axios.put(`${baseUrl}/product/rating`, data, Config())
    
     if (response) {
-      await dispatch(postRatingSuccess(response.data))
+      dispatch(postRatingSuccess(response.data))
       setTimeout(() => {
         dispatch(resetRatingState())
       }, 1000)
     }
   } catch (err) {
    
-    dispatch(postRatingFailure((err.response?.data || { message: 'Network error, please try again' })))
-    return (err.response?.data || { message: 'Network error, please try again' })
+    dispatch(postRatingFailure(errorFrom(err)))
+    return errorFrom(err)
   }
 }

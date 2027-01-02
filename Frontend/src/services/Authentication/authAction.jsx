@@ -2,6 +2,7 @@ import { Config } from '../../utils/AxiosConfig.jsx'
 import { baseUrl } from '../../utils/baseUrl.jsx'
 import axios from 'axios'
 import Cookies from 'js-cookie'
+import { errorFrom } from '../../utils/apiError'
 export const UserLoginRequest = () => ({
   type: 'USER_LOGIN_REQUEST',
 })
@@ -84,11 +85,11 @@ export const userLogin = (credential) => async (dispatch) => {
     }
    
   } catch (err) {
-    dispatch(UserLoginFailure((err.response?.data || { message: 'Network error, please try again' })))
+    dispatch(UserLoginFailure(errorFrom(err)))
     setTimeout(() => {
       dispatch(resetUserDetail())
     }, 1000)
-    return (err.response?.data || { message: 'Network error, please try again' })
+    return errorFrom(err)
   }
 }
 
@@ -102,8 +103,8 @@ export const userRegister = (credential) => async (dispatch) => {
     }
   } catch (err) {
 
-    dispatch(UserRegisterFailure((err.response?.data || { message: 'Network error, please try again' })))
-    return (err.response?.data || { message: 'Network error, please try again' })
+    dispatch(UserRegisterFailure(errorFrom(err)))
+    return errorFrom(err)
   }
 }
 
@@ -120,11 +121,11 @@ export const userDetail = () => async (dispatch) => {
   } catch (err) {
     // An expired or revoked session: forget it, so pages ask for a new login.
     if (err.response?.status === 401) Cookies.remove('LovepetUserToken')
-    dispatch(UserDetailFailure((err.response?.data || { message: 'Network error, please try again' })))
+    dispatch(UserDetailFailure(errorFrom(err)))
     setTimeout(() => {
       dispatch(resetUserDetail())
     }, 1000)
-    return (err.response?.data || { message: 'Network error, please try again' })
+    return errorFrom(err)
   }
 }
 
@@ -139,11 +140,11 @@ export const userDetailUpdate = (detail) => async (dispatch) => {
       }, 1000)
     }
   } catch (err) {
-    dispatch(UserDetailUpdateFailure((err.response?.data || { message: 'Network error, please try again' })))
+    dispatch(UserDetailUpdateFailure(errorFrom(err)))
     setTimeout(() => {
       dispatch(resetUserDetail())
     }, 1000)
-    return (err.response?.data || { message: 'Network error, please try again' })
+    return errorFrom(err)
   }
 }
 
@@ -159,10 +160,10 @@ export const updatePassword = (password) => async (dispatch) => {
       }, 1000)
     }
   } catch (err) {
-    dispatch(updatePasswordFailure((err.response?.data || { message: 'Network error, please try again' })))
+    dispatch(updatePasswordFailure(errorFrom(err)))
     setTimeout(() => {
       dispatch(resetUserDetail())
     }, 1000)
-    return (err.response?.data || { message: 'Network error, please try again' })
+    return errorFrom(err)
   }
 }

@@ -6,6 +6,7 @@ import { toast } from 'react-toastify'
 import { RiDeleteBin6Line } from 'react-icons/ri'
 import AddressForm from '../AddressForm/AddressForm'
 import { deleteAddress } from '../../services/Manage-Address/Manage-AddressAction'
+import { formatAddress } from '../../utils/address'
 import { userDetail } from '../../services/Authentication/authAction'
 
 function ManageAddress() {
@@ -52,7 +53,7 @@ function ManageAddress() {
           <div>
             <p className='addressName'>{item.name}</p>
             <p className='addressDetail'>
-              {[item.address, item.locality, item.city, item.state].filter(Boolean).join(', ')} {item.pincode}
+              {formatAddress(item)}
             </p>
             <p className='addressDetail'>{item.mobile}</p>
           </div>

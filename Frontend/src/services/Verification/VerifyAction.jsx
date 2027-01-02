@@ -1,5 +1,6 @@
 import { baseUrl } from '../../utils/baseUrl'
 import axios from 'axios'
+import { errorFrom } from '../../utils/apiError'
 
 // Forgot-password flow:
 //   1. sendOtpForgotPassword(email)        POST /user/forgot-password-token
@@ -41,8 +42,6 @@ export const resetPasswordFailure = (error) => ({
 export const resetVerifcationState = () => ({
   type: 'VERIFY_RESET_STATE',
 })
-
-const errorFrom = (err) => err.response?.data || { message: 'Network error, please try again' }
 
 export const sendOtpForgotPassword = (email) => async (dispatch) => {
   dispatch(forgotPasswordRqst())
