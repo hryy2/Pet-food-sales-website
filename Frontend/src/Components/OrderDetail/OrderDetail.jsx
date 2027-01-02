@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import ClipLoader from 'react-spinners/ClipLoader'
 import Button from '../Button/Button'
 import { getOrder } from '../../services/Order/OrderAction'
+import { formatAddress } from '../../utils/address'
 import { formatPrice } from '../../utils/price'
 import { deliveryDate, formatDate } from '../../utils/date'
 import { lineOptions, linePrice, orderNumber, orderStatusLabel, orderTotal } from '../../utils/order'
@@ -15,8 +16,12 @@ function OrderDetail() {
   const { id } = useParams()
   const dispatch = useDispatch()
   const [fetched, setFetched] = useState(false)
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
-    Promise.resolve(dispatch(getOrder())).finally(() => setFetched(true))
+    Promise.resolve(dispatch(getOrder())).then((error) => {
+      setFailed(Boolean(error))
+      setFetched(true)
+    })
   }, [dispatch])
   const { Order } = useSelector((state) => state.order)
 
@@ -29,7 +34,11 @@ function OrderDetail() {
       <div className='orderDetailMessage'>
         {fetched ? (
           <>
-            <p>We couldn&rsquo;t find this order.</p>
+            <p>
+              {failed
+                ? 'We couldn\u2019t load this order. Please refresh the page.'
+                : 'We couldn\u2019t find this order.'}
+            </p>
             <Button widthButton='200px' navigation={ORDERS_PATH} title='View my orders' />
           </>
         ) : (
@@ -57,10 +66,7 @@ function OrderDetail() {
         <section className='orderDetailCard'>
           <h2>Delivery address</h2>
           <p className='orderDetailName'>{address.name}</p>
-          <p>
-            {[address.address, address.locality, address.city, address.state].filter(Boolean).join(', ')}{' '}
-            {address.pincode}
-          </p>
+          <p>{formatAddress(address)}</p>
           <p>{address.mobile}</p>
         </section>
         <section className='orderDetailCard'>
