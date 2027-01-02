@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { Provider } from 'react-redux'
+import { ToastContainer } from 'react-toastify'
 import axios from 'axios'
 import store from '../src/store/Store'
 import Checkout from '../src/Components/Checkout/Checkout'
@@ -40,6 +41,7 @@ const serve = ({ address = [], item = line() }) =>
 const renderAt = (path) =>
   render(
     <Provider store={store}>
+      <ToastContainer />
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path='/checkout' element={<Checkout />} />
@@ -61,6 +63,19 @@ describe('Checkout', () => {
     renderAt('/checkout')
     expect(await screen.findByLabelText('Street address')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Place Order' })).toBeDisabled()
+  })
+
+  it('shows why the server rejected an address', async () => {
+    serve({})
+    axios.post.mockRejectedValue({ response: { status: 400, data: { message: 'pincode is required' } } })
+    renderAt('/checkout')
+    const street = await screen.findByLabelText('Street address')
+    for (const label of ['Full name', 'Phone number', 'Street address', 'Suburb', 'Town or city', 'Postcode']) {
+      fireEvent.change(screen.getByLabelText(label), { target: { value: '1010' } })
+    }
+    fireEvent.change(screen.getByLabelText('Region'), { target: { value: 'Auckland' } })
+    fireEvent.submit(street.closest('form'))
+    expect(await screen.findByText('pincode is required')).toBeInTheDocument()
   })
 
   it('places a single order when the button is clicked twice', async () => {

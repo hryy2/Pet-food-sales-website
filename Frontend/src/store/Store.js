@@ -1,11 +1,6 @@
 import { createStore, combineReducers, applyMiddleware } from 'redux'
-// import { composeWithDevTools } from 'redux-devtools-extension'
-import { composeWithDevTools } from '@redux-devtools/extension';
-import { thunk } from 'redux-thunk' // Import 'redux-thunk' correctly
+import { thunk } from 'redux-thunk'
 import authReducer from '../services/Authentication/authReducers'
-import enquiryReducer from '../services/Enquiry/EnquiryReducer'
-import categoryReducer from '../services/Category/CategoryReducers'
-// import colorReducer from '../services/Color/ColorReducer'
 import productReducer from '../services/Products/ProductReducer'
 import wishlistReducer from '../services/Wishlist/WishlistReducers'
 import cartReducer from '../services/Cart/CartReducer'
@@ -20,9 +15,6 @@ export const logout = () => ({
 
 const appReducer = combineReducers({
   auth: authReducer,
-  enquiry: enquiryReducer,
-  category: categoryReducer,
-  // color: colorReducer,
   product: productReducer,
   wishlist: wishlistReducer,
   cart: cartReducer,
@@ -39,10 +31,6 @@ const rootReducer = (state, action) => {
   return appReducer(state, action)
 }
 
-const store = createStore(
-  rootReducer,
-  applyMiddleware(thunk),
-  // composeWithDevTools(applyMiddleware(thunk))
-)
+const store = createStore(rootReducer, applyMiddleware(thunk))
 
 export default store
