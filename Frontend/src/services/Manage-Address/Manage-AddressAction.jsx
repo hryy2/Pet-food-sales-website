@@ -1,6 +1,7 @@
 import { baseUrl } from '../../utils/baseUrl'
 import axios from 'axios'
 import { Config } from '../../utils/AxiosConfig'
+import { errorFrom } from '../../utils/apiError'
 export const addAddressRqst = () => ({
   type: 'ADDRESS_ADD_REQUEST',
 })
@@ -31,14 +32,15 @@ export const addAddress = (data) => async (dispatch) => {
   try {
     const response = await axios.post(`${baseUrl}/user/save-address`, data, Config())
     if (response) {
-      await dispatch(addAddressSuccess(response))
+      dispatch(addAddressSuccess(response))
       setTimeout(() => {
         dispatch(resetAddressState())
       }, 1000)
     }
   } catch (err) {
-    dispatch(addAddressFailure(err))
-    return err
+    const error = errorFrom(err)
+    dispatch(addAddressFailure(error))
+    return error
   }
 }
 
@@ -47,13 +49,14 @@ export const deleteAddress = (id) => async (dispatch) => {
   try {
     const response = await axios.delete(`${baseUrl}/user/delete-address/${id}`, Config())
     if (response) {
-      await dispatch(deleteAddressSuccess(response))
+      dispatch(deleteAddressSuccess(response))
       setTimeout(() => {
         dispatch(resetAddressState())
       }, 1000)
     }
   } catch (err) {
-    dispatch(deleteAddressFailure(err))
-    return err
+    const error = errorFrom(err)
+    dispatch(deleteAddressFailure(error))
+    return error
   }
 }

@@ -3,9 +3,7 @@ const initialState = {
   error: null,
   isSuccess: false,
   Product: [],
-  products: [],
   aProduct: [],
-  productsByKeyword: [],
 }
 
 const productReducer = (state = initialState, action) => {
@@ -64,18 +62,6 @@ const productReducer = (state = initialState, action) => {
         error: null,
         loading: false,
         isSuccess: false,
-      }
-
-    case 'GET_PRODUCTS_REQUEST':
-      return { ...state, loading: true };
-    case 'GET_PRODUCTS_SUCCESS':
-      return { ...state, loading: false, products: action.payload };
-    case 'GET_PRODUCTS_FAILURE':
-      return { ...state, loading: false, error: action.error };
-    case 'SET_SEARCH_RESULTS':
-      return {
-        ...state,
-        productsByKeyword: action.payload,
       }
 
     default:

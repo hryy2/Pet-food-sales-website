@@ -45,7 +45,7 @@ function AddressForm({ onSaved, onCancel }) {
     }
     const error = await dispatch(addAddress(trimmed))
     if (error) {
-      toast.error(error.response?.data?.message || 'Could not save the address')
+      toast.error(error.message || 'Could not save the address')
       return
     }
     toast.success('Address saved')

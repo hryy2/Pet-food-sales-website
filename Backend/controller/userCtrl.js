@@ -10,17 +10,9 @@ const isSelfOrAdmin = require("../utils/isSelfOrAdmin");
 // Fields a user may change on their own profile. role, isBlocked, password,
 // cart, wishlist, address and reset-token fields are deliberately excluded.
 const PROFILE_FIELDS = ["firstName", "lastName", "email", "mobile", "dateOfBirth", "gender"];
-const ADDRESS_FIELDS = [
-  "name",
-  "mobile",
-  "alternateMobile",
-  "pincode",
-  "locality",
-  "address",
-  "city",
-  "state",
-  "landmark",
-];
+// The fields the address form asks for; an order cannot be delivered without them.
+const REQUIRED_ADDRESS_FIELDS = ["name", "mobile", "address", "locality", "city", "state", "pincode"];
+const ADDRESS_FIELDS = [...REQUIRED_ADDRESS_FIELDS, "alternateMobile", "landmark"];
 
 // Admin only.
 const getallUser = asyncHandler(async (req, res) => {
@@ -95,8 +87,10 @@ const getWishlist = asyncHandler(async (req, res) => {
 
 const saveAddress = asyncHandler(async (req, res) => {
   const address = pick(req.body, ADDRESS_FIELDS);
-  if (Object.keys(address).length === 0) {
-    throw httpError(400, "Address is required");
+  for (const field of REQUIRED_ADDRESS_FIELDS) {
+    if (typeof address[field] !== "string" || address[field].trim() === "") {
+      throw httpError(400, `${field} is required`);
+    }
   }
   const newAddress = { _id: new mongoose.Types.ObjectId(), ...address };
   const updateUser = await User.findByIdAndUpdate(

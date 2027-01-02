@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const Cart = require("../models/cartModel");
 const Order = require("../models/orderModel");
 const Product = require("../models/productModel");
-const { setupDatabase, createUser, createAdmin, createProduct, api, auth } = require("./helpers");
+const { setupDatabase, createUser, createAdmin, createProduct, addressData, api, auth } = require("./helpers");
 
 setupDatabase();
 
@@ -10,7 +10,7 @@ const addAddress = async (token) => {
   const res = await api()
     .post("/api/user/save-address")
     .set(auth(token))
-    .send({ name: "Home", mobile: "021", address: "1 Queen St", city: "Auckland", pincode: "1010" });
+    .send(addressData());
   return res.body.address[0];
 };
 
@@ -50,6 +50,23 @@ describe("cart", () => {
     expect(res.body.products[0].quantity).toBe(3);
     expect((await addToCart(token, product, -3)).status).toBe(400);
     expect((await addToCart(token, product, -1)).body.products[0].quantity).toBe(2);
+  });
+
+  test("two first adds at the same moment share one cart", async () => {
+    const { user, token } = await createUser();
+    const products = await Promise.all([createProduct(), createProduct()]);
+    const results = await Promise.all(products.map((product) => addToCart(token, product, 1)));
+    expect(results.map((res) => res.status)).toEqual([200, 200]);
+    const carts = await Cart.find({ userId: user._id });
+    expect(carts).toHaveLength(1);
+    expect(carts[0].products).toHaveLength(2);
+  });
+
+  test("a cart needs a user, and a user can only have one", async () => {
+    const { user } = await createUser();
+    await expect(Cart.create({ products: [] })).rejects.toThrow(/userId/);
+    await Cart.create({ userId: user._id });
+    await expect(Cart.create({ userId: user._id })).rejects.toMatchObject({ code: 11000 });
   });
 
   test("adding more than the available stock is rejected", async () => {

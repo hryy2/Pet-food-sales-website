@@ -10,6 +10,7 @@ const {
   createUser,
   createAdmin,
   createProduct,
+  addressData,
   api,
   auth,
   expectNoSecrets,
@@ -196,7 +197,7 @@ describe("registration and profile", () => {
     const save = await api()
       .post("/api/user/save-address")
       .set(auth(token))
-      .send({ name: "Home", mobile: "021", address: "1 Queen St", city: "Auckland", role: "admin" });
+      .send(addressData({ role: "admin" }));
     expect(save.status).toBe(200);
     expectNoSecrets(save.body);
     const addressId = save.body.address[0]._id;
@@ -208,6 +209,21 @@ describe("registration and profile", () => {
 
     const login = await api().post("/api/user/login").send({ email: user.email, password });
     expect(login.status).toBe(200);
+  });
+
+  test("an address with a missing, blank or non-text field is rejected and not saved", async () => {
+    const { user, token } = await createUser();
+    for (const field of ["name", "mobile", "address", "locality", "city", "state", "pincode"]) {
+      for (const value of [undefined, "  ", 5]) {
+        const res = await api()
+          .post("/api/user/save-address")
+          .set(auth(token))
+          .send(addressData({ [field]: value }));
+        expect(res.status).toBe(400);
+        expect(res.body.message).toBe(`${field} is required`);
+      }
+    }
+    expect((await User.findById(user._id)).address).toHaveLength(0);
   });
 
   test("updatePassword changes the password and requires the current one", async () => {
@@ -236,7 +252,7 @@ describe("registration and profile", () => {
     const address = await api()
       .post("/api/user/save-address")
       .set(auth(token))
-      .send({ name: "Home", mobile: "021", address: "1 Queen St" });
+      .send(addressData());
     await api()
       .post("/api/user/add-to-cart")
       .set(auth(token))

@@ -21,7 +21,7 @@ function ManageAddress() {
     const error = await dispatch(deleteAddress(id))
     dispatch(userDetail())
     if (error) {
-      toast.error(error.response?.data?.message || 'Could not delete the address')
+      toast.error(error.message || 'Could not delete the address')
       return
     }
     toast.success('Address deleted')

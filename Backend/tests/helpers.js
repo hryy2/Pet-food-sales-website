@@ -61,6 +61,17 @@ const createProduct = (overrides = {}) =>
     ...overrides,
   });
 
+const addressData = (overrides = {}) => ({
+  name: "Home",
+  mobile: "021 123 4567",
+  address: "1 Queen St",
+  locality: "Auckland Central",
+  city: "Auckland",
+  state: "Auckland",
+  pincode: "1010",
+  ...overrides,
+});
+
 const api = () => request(app);
 const auth = (token) => ({ Authorization: `Bearer ${token}` });
 
@@ -74,6 +85,7 @@ const expectNoSecrets = (body) => {
 };
 
 module.exports = {
+  addressData,
   setupDatabase,
   userData,
   createUser,
