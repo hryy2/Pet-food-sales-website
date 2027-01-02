@@ -3,9 +3,11 @@
 [![CI](https://github.com/hryy2/Pet-food-sales-website/actions/workflows/ci.yml/badge.svg)](https://github.com/hryy2/Pet-food-sales-website/actions/workflows/ci.yml)
 
 ## Overview
-Lovepet is a responsive online store for pet food built with the MERN stack (MongoDB, Express, React, Node.js). Customers can browse and search products, keep a wishlist, manage a cart and delivery addresses, place cash-on-delivery orders, rate products and reset a forgotten password with an emailed one-time code.
-
-The project went through a full security and logic review. It fixed missing authentication and authorization, mass assignment, IDOR, leaked password hashes, client-controlled order totals, a password-hashing bug that locked users out, insecure OTPs and more. An automated test suite covers the fixes, and all deployment settings come from environment variables. The `fix/security-hardening` pull request lists every change.
+Adapted from [vishalgupta8982's open-source MERN storefront](https://github.com/vishalgupta8982/Fashnique-Full-stack-clothing-website)
+— the codebase I first learned MERN from. I converted it into a pet
+food store, then audited and hardened it: fixing client-controlled
+order totals, IDOR on orders and profiles, double-hashed passwords
+and missing authorisation, and adding automated tests in CI.
 
 ## Live Demo
 Frontend: [https://pet-frontend-phi.vercel.app](https://pet-frontend-phi.vercel.app/)
@@ -211,3 +213,7 @@ The backend suite also covers the product list filters (category, price, rating,
 - Password-reset codes are generated with `crypto.randomInt`, stored as SHA-256 hashes, expire after 10 minutes, allow 5 attempts and are single-use. The API gives the same response whether or not an email is registered.
 - Order totals and stock changes are computed on the server from database prices.
 - User input used in regular expressions is escaped, and login, registration and password-reset endpoints are rate-limited.
+
+## Known limitations
+- Placing an order from two browser tabs at the same moment can create two orders from the same cart (a race condition).
+- Cancelling an order does not return its items to stock. There is no cancel button in the store yet; only an admin can set the status through the API.
