@@ -3,7 +3,7 @@
 [![CI](https://github.com/hryy2/Pet-food-sales-website/actions/workflows/ci.yml/badge.svg)](https://github.com/hryy2/Pet-food-sales-website/actions/workflows/ci.yml)
 
 ## Overview
-Adapted from [vishalgupta8982's open-source MERN storefront](https://github.com/vishalgupta8982/Fashnique-Full-stack-clothing-website)
+Adapted from [vishalgupta8982's public MERN storefront](https://github.com/vishalgupta8982/Fashnique-Full-stack-clothing-website)
 — the codebase I first learned MERN from. I converted it into a pet
 food store, then audited and hardened it: fixing client-controlled
 order totals, IDOR on orders and profiles, double-hashed passwords
