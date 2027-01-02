@@ -33,19 +33,21 @@ const uploadPhoto = multer({
 // resized copy, deleting the original.
 const productImgResize = async (req, res, next) => {
   if (!req.files || req.files.length === 0) return next();
-  try {
-    await Promise.all(
-      req.files.map(async (file) => {
-        const resizedPath = `${file.path}-300.jpeg`;
-        await sharp(file.path).resize(300, 300).toFormat("jpeg").jpeg({ quality: 90 }).toFile(resizedPath);
-        await fs.unlink(file.path).catch(() => {});
-        file.path = resizedPath;
-      })
-    );
-    next();
-  } catch (err) {
-    next(err);
-  }
+  const results = await Promise.allSettled(
+    req.files.map(async (file) => {
+      const original = file.path;
+      file.path = `${original}-300.jpeg`;
+      try {
+        await sharp(original).resize(300, 300).toFormat("jpeg").jpeg({ quality: 90 }).toFile(file.path);
+      } finally {
+        await fs.unlink(original).catch(() => {});
+      }
+    })
+  );
+  if (results.every((result) => result.status === "fulfilled")) return next();
+  // Nothing will be sent to Cloudinary, so the copies that did work must go too.
+  await Promise.all(req.files.map((file) => fs.unlink(file.path).catch(() => {})));
+  next(httpError(400, "One of the files is not a valid image"));
 };
 
 module.exports = { uploadPhoto, productImgResize };

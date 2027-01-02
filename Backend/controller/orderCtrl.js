@@ -6,12 +6,10 @@ const Order = require("../models/orderModel");
 const Product = require("../models/productModel");
 const validateMongoDbId = require("../utils/validateMongoDbId");
 const httpError = require("../utils/httpError");
+const isSelfOrAdmin = require("../utils/isSelfOrAdmin");
 const { roundMoney, discountedUnitPrice } = require("../utils/pricing");
 
 const ORDER_BY_FIELDS = "firstName lastName email mobile";
-
-const isOwnerOrAdmin = (req, ownerId) =>
-  req.user.role === "admin" || req.user._id.toString() === ownerId?.toString();
 
 // Atomically reserves stock: each decrement only applies if enough stock is
 // left. If any item fails, the decrements already applied are rolled back.
@@ -120,6 +118,9 @@ const updateOrderStatus = asyncHandler(async (req, res) => {
   const { status } = req.body || {};
   const { id } = req.params;
   validateMongoDbId(id);
+  if (!status) {
+    throw httpError(400, "status is required");
+  }
   const updateOrder = await Order.findByIdAndUpdate(
     id,
     { orderStatus: status },
@@ -144,7 +145,7 @@ const getAllOrder = asyncHandler(async (req, res) => {
 const getOrderByUserId = asyncHandler(async (req, res) => {
   const { id } = req.params;
   validateMongoDbId(id);
-  if (!isOwnerOrAdmin(req, id)) {
+  if (!isSelfOrAdmin(req, id)) {
     throw httpError(403, "You can only view your own orders");
   }
   const orders = await Order.find({ orderBy: id })
@@ -161,7 +162,7 @@ const getOrderByOrderId = asyncHandler(async (req, res) => {
   if (!order) {
     throw httpError(404, "Order not found");
   }
-  if (!isOwnerOrAdmin(req, order.orderBy)) {
+  if (!isSelfOrAdmin(req, order.orderBy)) {
     throw httpError(403, "You can only view your own orders");
   }
   res.json(order);

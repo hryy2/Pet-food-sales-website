@@ -5,6 +5,7 @@ const Cart = require("../models/cartModel");
 const validateMongoDbId = require("../utils/validateMongoDbId");
 const pick = require("../utils/pick");
 const httpError = require("../utils/httpError");
+const isSelfOrAdmin = require("../utils/isSelfOrAdmin");
 
 // Fields a user may change on their own profile. role, isBlocked, password,
 // cart, wishlist, address and reset-token fields are deliberately excluded.
@@ -20,8 +21,6 @@ const ADDRESS_FIELDS = [
   "state",
   "landmark",
 ];
-
-const isSelfOrAdmin = (req, id) => req.user.role === "admin" || req.user._id.toString() === String(id);
 
 // Admin only.
 const getallUser = asyncHandler(async (req, res) => {
@@ -132,5 +131,4 @@ module.exports = {
   getWishlist,
   saveAddress,
   deleteAddress,
-  isSelfOrAdmin,
 };

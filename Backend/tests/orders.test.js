@@ -58,6 +58,17 @@ describe("cart", () => {
     expect((await addToCart(token, product, 3)).status).toBe(400);
   });
 
+  test("the quantity can be lowered after the stock dropped below it", async () => {
+    const { token } = await createUser();
+    const product = await createProduct({ quantity: 5 });
+    await addToCart(token, product, 5);
+    await Product.updateOne({ _id: product._id }, { quantity: 2 });
+    const lowered = await addToCart(token, product, -1);
+    expect(lowered.status).toBe(200);
+    expect(lowered.body.products[0].quantity).toBe(4);
+    expect((await addToCart(token, product, 1)).status).toBe(400);
+  });
+
   test("invalid input is rejected with 400/404", async () => {
     const { token } = await createUser();
     const product = await createProduct();
@@ -185,6 +196,7 @@ describe("order access", () => {
     const url = `/api/user/order/update-order/${order._id}`;
     expect((await api().put(url).set(auth(owner.token)).send({ status: "Delivered" })).status).toBe(403);
     expect((await api().put(url).set(auth(admin.token)).send({ status: "Bogus" })).status).toBe(400);
+    expect((await api().put(url).set(auth(admin.token)).send({})).status).toBe(400);
     const ok = await api().put(url).set(auth(admin.token)).send({ status: "Delivered" });
     expect(ok.status).toBe(200);
     expect(ok.body.orderStatus).toBe("Delivered");

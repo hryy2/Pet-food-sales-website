@@ -39,7 +39,8 @@ const addToCart = asyncHandler(async (req, res) => {
   if (newQuantity < 1) {
     throw httpError(400, "Quantity must be at least 1; remove the item instead");
   }
-  if (newQuantity > product.quantity) {
+  // Lowering the quantity is always allowed, even if stock has since dropped below it.
+  if (quantity > 0 && newQuantity > product.quantity) {
     throw httpError(400, "Not enough stock for this product");
   }
 

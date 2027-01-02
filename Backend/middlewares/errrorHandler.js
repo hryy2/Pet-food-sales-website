@@ -11,6 +11,8 @@ const statusFromError = (err, res) => {
   if (err.name === "CastError" || err.name === "ValidationError") return 400;
   if (err.code === 11000) return 409;
   if (err.type === "entity.parse.failed") return 400;
+  // Upload limits: file too large, too many files, wrong field name.
+  if (err.name === "MulterError") return 400;
   return 500;
 };
 
