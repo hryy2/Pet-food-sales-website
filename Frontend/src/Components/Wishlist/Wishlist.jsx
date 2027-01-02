@@ -13,12 +13,16 @@ const Wishlist = () => {
   const signedIn = Boolean(Cookies.get(TOKEN_COOKIE))
   // Nothing to load for a guest; otherwise wait before saying the list is empty.
   const [loaded, setLoaded] = useState(!signedIn)
+  const [failed, setFailed] = useState(false)
   // Products deleted from the shop come back as null.
   const items = (useSelector((state) => state.wishlist.Wishlist)?.wishlist || []).filter((item) => item?._id)
 
   useEffect(() => {
     if (signedIn) {
-      dispatch(getWishlist()).finally(() => setLoaded(true))
+      dispatch(getWishlist()).then((error) => {
+        setFailed(Boolean(error))
+        setLoaded(true)
+      })
     }
   }, [dispatch, signedIn])
 
@@ -26,6 +30,14 @@ const Wishlist = () => {
     return (
       <div className='wishlistMessage'>
         <ClipLoader color='#52ab98' size={35} aria-label='Loading your wishlist' />
+      </div>
+    )
+  }
+
+  if (failed && items.length === 0) {
+    return (
+      <div className='wishlistMessage'>
+        <p className='wishlistMessageText'>We couldn&rsquo;t load your wishlist. Please refresh the page.</p>
       </div>
     )
   }

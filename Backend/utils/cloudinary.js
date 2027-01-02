@@ -25,23 +25,13 @@ const cloudinaryUploadImg = async (fileToUploads) => {
   }
 };
 
-const cloudinaryDeleteImg = async (fileToDelete) => {
+const cloudinaryDeleteImg = async (publicId) => {
   try {
-    const result = await cloudinary.uploader.destroy(fileToDelete, {
-      resource_type: "image",
-    });
-
-    const response = {
-      url: result.secure_url,
-      asset_id: result.asset_id,
-      public_id: result.public_id,
-    };
-
-    return response;
+    return await cloudinary.uploader.destroy(publicId, { resource_type: "image" });
   } catch (error) {
     console.error("Error deleting image:", error);
     throw error;
   }
 };
 
-module.exports = { cloudinaryUploadImg,cloudinaryDeleteImg };
+module.exports = { cloudinaryUploadImg, cloudinaryDeleteImg };

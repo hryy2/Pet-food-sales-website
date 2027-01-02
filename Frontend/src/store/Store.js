@@ -9,7 +9,6 @@ import categoryReducer from '../services/Category/CategoryReducers'
 import productReducer from '../services/Products/ProductReducer'
 import wishlistReducer from '../services/Wishlist/WishlistReducers'
 import cartReducer from '../services/Cart/CartReducer'
-import coupanReducer from '../services/Coupan/CoupanReducer'
 import manageAddressReducer from '../services/Manage-Address/Manage-AddressReducer'
 import orderReducer from '../services/Order/OrderReducer'
 import ratingReducer from '../services/Rating/RatingReducer'
@@ -27,7 +26,6 @@ const appReducer = combineReducers({
   product: productReducer,
   wishlist: wishlistReducer,
   cart: cartReducer,
-  Coupan: coupanReducer,
   Address: manageAddressReducer,
   order: orderReducer,
   rating: ratingReducer,

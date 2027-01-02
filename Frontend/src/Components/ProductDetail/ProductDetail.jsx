@@ -24,7 +24,9 @@ const ProductDetail = () => {
   const { id: productId } = useParams()
 
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [savingWishlist, setSavingWishlist] = useState(false)
   const [image, setImage] = useState('')
   const [size, setSize] = useState('')
   const [color, setColor] = useState('')
@@ -41,8 +43,10 @@ const ProductDetail = () => {
     let current = true
     setLoading(true)
     setImage('')
-    dispatch(getProductById(productId)).finally(() => {
-      if (current) setLoading(false)
+    dispatch(getProductById(productId)).then((error) => {
+      if (!current) return
+      setFailed(Boolean(error) && !error.notFound)
+      setLoading(false)
     })
     if (signedIn()) dispatch(userDetail())
     return () => {
@@ -64,7 +68,11 @@ const ProductDetail = () => {
 
   const toggleWishlist = async () => {
     if (!requireLogin('Please log in to use your wishlist')) return
+    // The API toggles, so a double click would add and remove again.
+    if (savingWishlist) return
+    setSavingWishlist(true)
     const error = await dispatch(addProductInWishlist(productId))
+    setSavingWishlist(false)
     if (error) {
       toast.error(error.message || 'Could not update your wishlist')
       return
@@ -106,7 +114,11 @@ const ProductDetail = () => {
     return (
       <div className='productDetailMessage'>
         <img src='/images/illustrations/no-results.webp' width={240} height={192} alt='' />
-        <p className='text-lg font-medium'>Sorry, this product could not be found.</p>
+        <p className='text-lg font-medium'>
+          {failed
+            ? 'We couldn\u2019t load this product. Please refresh the page.'
+            : 'Sorry, this product could not be found.'}
+        </p>
         <Button widthButton='200px' title='Back to Store' navigation='/store' />
       </div>
     )

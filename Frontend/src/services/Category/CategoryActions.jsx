@@ -1,5 +1,6 @@
 import { baseUrl } from '../../utils/baseUrl'
 import axios from 'axios'
+import { errorFrom } from '../../utils/apiError'
 export const getCategoryRqst = () => ({
   type: 'GET_CATEGORY_REQUEST',
 })
@@ -34,14 +35,14 @@ export const getCategory = (filter) => async (dispatch) => {
     try {
       const response = await axios.get(`${baseUrl}/productCategory?category=${encodeURIComponent(filter)}`)
       if (response) {
-        await dispatch(getCategorySuccess(response.data))
+        dispatch(getCategorySuccess(response.data))
         setTimeout(() => {
           dispatch(resetCategoryState())
         }, 1000)
       }
     } catch (err) {
-      dispatch(getCategoryFailure((err.response?.data || { message: 'Network error, please try again' })))
-      return (err.response?.data || { message: 'Network error, please try again' })
+      dispatch(getCategoryFailure(errorFrom(err)))
+      return errorFrom(err)
     }
   }
 }
@@ -50,13 +51,13 @@ export const getAllCategory = () => async (dispatch) => {
   try {
     const response = await axios.get(`${baseUrl}/productCategory`)
     if (response) {
-      await dispatch(getAllCategorySuccess(response.data))
+      dispatch(getAllCategorySuccess(response.data))
       setTimeout(() => {
         dispatch(resetCategoryState())
       }, 1000)
     }
   } catch (err) {
-    dispatch(getAllCategoryFailure((err.response?.data || { message: 'Network error, please try again' })))
-    return (err.response?.data || { message: 'Network error, please try again' })
+    dispatch(getAllCategoryFailure(errorFrom(err)))
+    return errorFrom(err)
   }
 }

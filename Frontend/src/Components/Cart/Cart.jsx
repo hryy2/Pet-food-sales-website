@@ -22,6 +22,7 @@ const AddToCart = () => {
   const signedIn = Boolean(Cookies.get('LovepetUserToken'))
   const [fetched, setFetched] = useState(!signedIn)
   const [failed, setFailed] = useState(false)
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     if (signedIn) {
@@ -45,6 +46,18 @@ const AddToCart = () => {
     const error = await dispatch(addToCartProduct(data))
     if (error) toast.error(error.message || 'Could not update quantity')
     await dispatch(getCart())
+  }
+
+  // One action at a time: a second click on "Move to Wishlist" would toggle the
+  // product back out of the wishlist.
+  const once = async (action) => {
+    if (busy) return
+    setBusy(true)
+    try {
+      await action()
+    } finally {
+      setBusy(false)
+    }
   }
 
   const deleteProduct = async (id) => {
@@ -167,10 +180,10 @@ const AddToCart = () => {
                     <IoAdd />
                   </button>
                 </div>
-                <button type='button' className='cartMove' onClick={() => moveToWishlist(item)}>
+                <button type='button' className='cartMove' disabled={busy} onClick={() => once(() => moveToWishlist(item))}>
                   <IoMdHeart /> Move to Wishlist
                 </button>
-                <button type='button' className='cartDelete' onClick={() => deleteProduct(item._id)}>
+                <button type='button' className='cartDelete' disabled={busy} onClick={() => once(() => deleteProduct(item._id))}>
                   <MdDelete /> Delete
                 </button>
               </div>
@@ -181,7 +194,6 @@ const AddToCart = () => {
 
       <section className='cartSummary'>
         <h2 className='cartSummaryHeading'>Order summary</h2>
-        {/* Coupon input hidden: the backend has no coupon endpoint yet. */}
         <p className='cartRow'>
           <span>Subtotal</span>
           <span>{formatPrice(Cart.totalPrice)}</span>

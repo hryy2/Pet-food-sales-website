@@ -8,6 +8,7 @@ import { FaPlus } from 'react-icons/fa6'
 import AddressForm from '../AddressForm/AddressForm'
 import Button from '../Button/Button'
 import { formatPrice, discountedUnitPrice } from '../../utils/price'
+import { formatAddress } from '../../utils/address'
 import { deliveryDate } from '../../utils/date'
 import { userDetail } from '../../services/Authentication/authAction'
 import { getCart } from '../../services/Cart/CartAction'
@@ -19,12 +20,16 @@ function Checkout() {
   const { userInformation } = useSelector((state) => state.auth)
   const { Cart } = useSelector((state) => state.cart)
   const [fetched, setFetched] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [placing, setPlacing] = useState(false)
   const [adding, setAdding] = useState(false)
   const [chosenId, setChosenId] = useState(null)
 
   useEffect(() => {
-    Promise.all([dispatch(userDetail()), dispatch(getCart())]).finally(() => setFetched(true))
+    Promise.all([dispatch(userDetail()), dispatch(getCart())]).then((errors) => {
+      setFailed(errors.some(Boolean))
+      setFetched(true)
+    })
   }, [dispatch])
 
   const addresses = userInformation?.address || []
@@ -55,6 +60,14 @@ function Checkout() {
     return (
       <div className='checkoutMessage'>
         <ClipLoader color='#52ab98' size={35} aria-label='Loading checkout' />
+      </div>
+    )
+  }
+
+  if (failed) {
+    return (
+      <div className='checkoutMessage'>
+        <p>We couldn&rsquo;t load your checkout. Please refresh the page.</p>
       </div>
     )
   }
@@ -91,7 +104,7 @@ function Checkout() {
               <span>
                 <span className='checkoutOptionName'>{item.name}</span>
                 <span className='checkoutOptionDetail'>
-                  {[item.address, item.locality, item.city, item.state].filter(Boolean).join(', ')} {item.pincode}
+                  {formatAddress(item)}
                 </span>
                 <span className='checkoutOptionDetail'>{item.mobile}</span>
               </span>

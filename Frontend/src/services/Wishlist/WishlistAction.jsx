@@ -1,6 +1,7 @@
 import { baseUrl } from '../../utils/baseUrl'
 import axios from 'axios'
 import { Config } from '../../utils/AxiosConfig'
+import { errorFrom } from '../../utils/apiError'
 export const getWishlistRqst = () => ({
   type: 'GET_WISHLIST_REQUEST',
 })
@@ -21,13 +22,13 @@ export const getWishlist = () => async (dispatch) => {
   try {
     const response = await axios.get(`${baseUrl}/user/wishlist`, Config())
     if (response) {
-      await dispatch(getWishlistSuccess(response.data))
+      dispatch(getWishlistSuccess(response.data))
       setTimeout(() => {
         dispatch(resetWishlistState())
       }, 1000)
     }
   } catch (err) {
-    dispatch(getWishlistFailure((err.response?.data || { message: 'Network error, please try again' })))
-    return (err.response?.data || { message: 'Network error, please try again' })
+    dispatch(getWishlistFailure(errorFrom(err)))
+    return errorFrom(err)
   }
 }
