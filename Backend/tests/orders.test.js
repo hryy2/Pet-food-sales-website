@@ -52,6 +52,23 @@ describe("cart", () => {
     expect((await addToCart(token, product, -1)).body.products[0].quantity).toBe(2);
   });
 
+  test("two first adds at the same moment share one cart", async () => {
+    const { user, token } = await createUser();
+    const products = await Promise.all([createProduct(), createProduct()]);
+    const results = await Promise.all(products.map((product) => addToCart(token, product, 1)));
+    expect(results.map((res) => res.status)).toEqual([200, 200]);
+    const carts = await Cart.find({ userId: user._id });
+    expect(carts).toHaveLength(1);
+    expect(carts[0].products).toHaveLength(2);
+  });
+
+  test("a cart needs a user, and a user can only have one", async () => {
+    const { user } = await createUser();
+    await expect(Cart.create({ products: [] })).rejects.toThrow(/userId/);
+    await Cart.create({ userId: user._id });
+    await expect(Cart.create({ userId: user._id })).rejects.toMatchObject({ code: 11000 });
+  });
+
   test("adding more than the available stock is rejected", async () => {
     const { token } = await createUser();
     const product = await createProduct({ quantity: 2 });

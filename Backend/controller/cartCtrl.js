@@ -28,11 +28,8 @@ const addToCart = asyncHandler(async (req, res) => {
 
   const userId = req.user._id;
   let cart = await Cart.findOne({ userId });
-  if (!cart) {
-    cart = new Cart({ userId, products: [] });
-  }
 
-  const line = cart.products.find(
+  const line = cart?.products.find(
     (item) => item.productId?.toString() === productId && item.color === color && item.size === size
   );
   const newQuantity = (line ? line.quantity : 0) + quantity;
@@ -46,10 +43,16 @@ const addToCart = asyncHandler(async (req, res) => {
 
   if (line) {
     line.quantity = newQuantity;
+    await cart.save();
   } else {
-    cart.products.unshift({ productId, color, size, quantity: newQuantity });
+    // One atomic step that also creates the cart if needed, so two first adds
+    // at the same moment share one cart and neither is lost.
+    cart = await Cart.findOneAndUpdate(
+      { userId },
+      { $push: { products: { $each: [{ productId, color, size, quantity: newQuantity }], $position: 0 } } },
+      { upsert: true, new: true }
+    );
   }
-  await cart.save();
   res.json(cart);
 });
 

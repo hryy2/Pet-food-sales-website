@@ -3,7 +3,9 @@ const cartSchema = new mongoose.Schema(
   {
     userId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User"
+      ref: "User",
+      required: true,
+      unique: true, // one cart per user
     },// 关联 User 表
     products: [
       {
