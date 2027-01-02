@@ -1,6 +1,5 @@
 const express = require("express");
 const cors = require("cors");
-const cookieParser = require("cookie-parser");
 const morgan = require("morgan");
 const { corsOptions } = require("./config/cors");
 
@@ -24,7 +23,6 @@ if (process.env.NODE_ENV !== "test") {
 app.use(cors(corsOptions));
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: false }));
-app.use(cookieParser());
 
 app.use("/api/user", authRouter);
 app.use("/api/product", productRouter);

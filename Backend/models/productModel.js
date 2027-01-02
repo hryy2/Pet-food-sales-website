@@ -7,12 +7,6 @@ var productSchema = new mongoose.Schema({
     required: true,
     trim: true,
   },
-  // slug: {
-  //   type: String,
-  //   required: true,
-  //   unique: true,
-  //   lowerCase: true,
-  // },
   description: {
     type: String,
     required: true,
@@ -45,7 +39,6 @@ var productSchema = new mongoose.Schema({
     public_id: String,
     url: String,
   },],
-  // color: [{ type: mongoose.Schema.Types.ObjectId ,ref:"Color"}],
   color: [],
   tags:[],
   size:[],
