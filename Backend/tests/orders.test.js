@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const Cart = require("../models/cartModel");
 const Order = require("../models/orderModel");
 const Product = require("../models/productModel");
-const { setupDatabase, createUser, createAdmin, createProduct, api, auth } = require("./helpers");
+const { setupDatabase, createUser, createAdmin, createProduct, addressData, api, auth } = require("./helpers");
 
 setupDatabase();
 
@@ -10,7 +10,7 @@ const addAddress = async (token) => {
   const res = await api()
     .post("/api/user/save-address")
     .set(auth(token))
-    .send({ name: "Home", mobile: "021", address: "1 Queen St", city: "Auckland", pincode: "1010" });
+    .send(addressData());
   return res.body.address[0];
 };
 
